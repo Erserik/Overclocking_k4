@@ -6,7 +6,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('RESERVE_SECRET', 'dev-only-not-a-secret')
 DEBUG = os.environ.get('RESERVE_DEBUG', '1') == '1'
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = os.environ.get('RESERVE_HOSTS', '*').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.contenttypes',
@@ -55,7 +55,8 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
 }
 
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173']
+CORS_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5180',
+                        'http://127.0.0.1:5180', 'https://itfest.overclocking.kz']
 
 # Где лежат стартовый склад и результаты эксперимента.
 SEED_FILE = BASE_DIR / 'data' / 'seed.json'
