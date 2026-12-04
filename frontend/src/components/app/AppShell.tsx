@@ -30,10 +30,14 @@ function Logo({ className }: { className?: string }) {
   )
 }
 
-function ManagerSwitch({ compact = false }: { compact?: boolean }) {
+function ManagerSwitch({ compact = false, stacked = false }: { compact?: boolean; stacked?: boolean }) {
   const { manager, setManager } = useManager()
   return (
-    <div role="radiogroup" aria-label="Кто работает в этой вкладке" className="flex rounded-lg border bg-card p-0.5 shadow-sm">
+    <div
+      role="radiogroup"
+      aria-label="Кто работает в этой вкладке"
+      className={cn("flex rounded-lg border bg-card p-0.5 shadow-sm", stacked && "flex-col")}
+    >
       {MANAGERS.map((m, i) => {
         const active = m === manager
         return (
@@ -45,12 +49,14 @@ function ManagerSwitch({ compact = false }: { compact?: boolean }) {
             aria-label={m}
             onClick={() => setManager(m)}
             className={cn(
-              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "inline-flex flex-1 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              stacked ? "justify-start" : "justify-center",
               active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <span aria-hidden className={cn("size-2 rounded-full", i === 0 ? "bg-manager-1" : "bg-manager-2")} />
             {compact ? `М${i + 1}` : m}
+            {stacked && active && <span className="ml-auto text-xs font-normal text-muted-foreground">эта вкладка</span>}
           </button>
         )
       })}
@@ -139,8 +145,8 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
 
         <div className="mt-auto space-y-3">
           <div className="space-y-1.5">
-            <div className="text-xs text-muted-foreground">В этой вкладке работает</div>
-            <ManagerSwitch />
+            <div className="text-xs text-muted-foreground">Кто работает в этой вкладке</div>
+            <ManagerSwitch stacked />
           </div>
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>Вторая вкладка — второй менеджер</span>

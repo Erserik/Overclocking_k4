@@ -36,6 +36,7 @@ function RowEditor({
   view,
   products,
   locked,
+  confirmed,
   skuError,
   qtyError,
   onChange,
@@ -46,6 +47,7 @@ function RowEditor({
   view: ReturnType<typeof analyzeDraft>["rows"][number]
   products: Product[]
   locked: boolean
+  confirmed: boolean
   skuError?: string
   qtyError?: string
   onChange: (next: DraftRow) => void
@@ -107,7 +109,8 @@ function RowEditor({
               )}
             </p>
           )}
-          {view.product && view.qty != null && (
+          {confirmed && view.qty != null && <p className="font-medium text-success">зарезервировано</p>}
+          {!confirmed && view.product && view.qty != null && (
             <p className="text-muted-foreground">
               доступно <span className="num font-semibold text-foreground">{int(view.available)}</span>
               {" · "}
@@ -489,6 +492,7 @@ export function NewOrderPage() {
                   view={analysis.rows[i]}
                   products={list}
                   locked={locked}
+                  confirmed={draft.phase === "done"}
                   skuError={fieldError(`lines.${i}.sku`) ?? draft.serverFields[`lines.${i}`]}
                   qtyError={fieldError(`lines.${i}.qty`) ?? (showErrors || draft.rows[i].qty.trim() !== "" ? analysis.rows[i].error ?? undefined : undefined)}
                   onChange={(next) => updateRow(i, next)}
@@ -512,7 +516,7 @@ export function NewOrderPage() {
                     <span className="min-w-0">
                       <span className="font-semibold">{m.sku}</span> × {int(m.qty)}
                       {m.rows.length > 1 && <span className="text-xs text-muted-foreground"> · склеено из {m.rows.length} строк</span>}
-                      {m.short > 0 && <span className="block text-xs font-medium text-destructive">не хватает {int(m.short)} из {int(m.qty)}</span>}
+                      {m.short > 0 && draft.phase !== "done" && <span className="block text-xs font-medium text-destructive">не хватает {int(m.short)} из {int(m.qty)}</span>}
                     </span>
                     <span className="num shrink-0">{money(m.price * m.qty)}</span>
                   </li>
@@ -536,7 +540,7 @@ export function NewOrderPage() {
                   {sending ? <Loader2 className="animate-spin" /> : draft.phase === "unknown" ? <Repeat /> : <Send />}
                   {confirmLabel}
                 </Button>
-                {analysis.hasShortage && !sending && (
+                {analysis.hasShortage && !sending && draft.phase === "editing" && (
                   <p className="text-xs text-muted-foreground">
                     По текущим остаткам не хватает — сервер проверит все позиции разом и ничего не зарезервирует.
                   </p>
