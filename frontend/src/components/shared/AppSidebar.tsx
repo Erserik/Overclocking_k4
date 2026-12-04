@@ -1,11 +1,12 @@
 // Боковая панель — по образцу AsiaPan: знак и колокольчик, поиск (Ctrl K), разделы со свёрткой,
-// внизу — кто работает в этой вкладке и тема. На телефоне — та же панель в выезжающем листе.
+// внизу — кто работает в этой вкладке, тема и выход. На телефоне — та же панель в выезжающем листе.
 
-import { ChevronRight, Moon, Search, Sun } from "lucide-react"
+import { ChevronRight, LogOut, Moon, Search, Sun, UserRound } from "lucide-react"
 import { useState, type ReactNode } from "react"
 
 import NotificationBell from "@/components/shared/NotificationBell"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
+import { useAuth } from "@/lib/authContext"
 import { MANAGERS, useManager } from "@/lib/manager"
 import { NAV_GROUPS, type NavGroup, type NavItem } from "@/lib/nav"
 import { useOrders } from "@/lib/queries"
@@ -195,6 +196,7 @@ function SidebarContent({
   const orders = useOrders()
   const active = (orders.data ?? []).filter((o) => o.status === "reserved" || o.status === "partially_issued").length
   const { theme } = useTheme()
+  const { username, logout } = useAuth()
 
   const toggleGroup = (key: string, isOpen: boolean) =>
     setOpenState((prev) => {
@@ -262,6 +264,23 @@ function SidebarContent({
           <span className="text-[11px] text-sidebar-muted">{theme === "dark" ? "Тёмная тема" : "Светлая тема"}</span>
           <ThemeToggle />
         </div>
+        {username && (
+          <div className="flex items-center gap-2 border-t border-sidebar-border px-1 pt-2">
+            <UserRound className="size-4 shrink-0 text-sidebar-muted" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-[13px]" title={`Вход: ${username}`}>
+              <span className="sr-only">Вход: </span>
+              {username}
+            </span>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13px] text-sidebar-muted transition-colors outline-none hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              <LogOut className="size-4" aria-hidden />
+              Выйти
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

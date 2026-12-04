@@ -1,9 +1,10 @@
 // Палитра Ctrl K / ⌘K: переход по экранам, поиск заказа по номеру, история товара, быстрые действия.
 
-import { ArrowLeftRight, ClipboardList, History, Moon, Sun } from "lucide-react"
+import { ArrowLeftRight, ClipboardList, History, LogOut, Moon, Sun } from "lucide-react"
 
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command"
+import { useAuth } from "@/lib/authContext"
 import { money } from "@/lib/format"
 import { MANAGERS, useManager } from "@/lib/manager"
 import { NAV_ITEMS } from "@/lib/nav"
@@ -16,6 +17,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   const products = useProducts()
   const { manager, setManager } = useManager()
   const { theme, toggle } = useTheme()
+  const { username, logout } = useAuth()
   const other = MANAGERS.find((m) => m !== manager)!
 
   const go = (h: string) => {
@@ -95,6 +97,12 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
             {theme === "dark" ? <Sun /> : <Moon />}
             {theme === "dark" ? "Светлая тема" : "Тёмная тема"}
           </CommandItem>
+          {username && (
+            <CommandItem value="выйти" keywords={["выход", "logout", "сменить логин"]} onSelect={() => run(() => void logout())}>
+              <LogOut />
+              Выйти из «Резерв+» ({username})
+            </CommandItem>
+          )}
         </CommandGroup>
       </CommandList>
     </CommandDialog>

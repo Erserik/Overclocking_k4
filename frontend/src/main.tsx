@@ -7,13 +7,16 @@ import { createRoot } from "react-dom/client"
 import { Toaster } from "sonner"
 
 import App from "./App"
+import { AuthGate } from "./components/app/AuthGate"
+import { ApiError } from "./lib/api"
 import { ManagerProvider } from "./lib/manager"
 import { NotificationsProvider } from "./lib/notifications"
 import { ThemeProvider, useTheme } from "./lib/theme"
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 1, refetchOnWindowFocus: true, staleTime: 1000 },
+    // «Нужно войти» не повторяем: экран входа уже открыт
+    queries: { retry: (n, e) => n < 1 && !(e instanceof ApiError && e.authRequired), refetchOnWindowFocus: true, staleTime: 1000 },
     mutations: { retry: false },
   },
 })
@@ -27,12 +30,14 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <ManagerProvider>
-          <NotificationsProvider>
-            <App />
-            <ThemedToaster />
-          </NotificationsProvider>
-        </ManagerProvider>
+        <AuthGate>
+          <ManagerProvider>
+            <NotificationsProvider>
+              <App />
+            </NotificationsProvider>
+          </ManagerProvider>
+        </AuthGate>
+        <ThemedToaster />
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,

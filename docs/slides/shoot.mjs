@@ -4,12 +4,14 @@
 //
 // ⚠️ Сценарий очищает склад и создаёт заказы — запускайте на локальном стенде с отдельной базой, не на сайте:
 //   cd backend && RESERVE_DB=/tmp/slides.sqlite3 python manage.py migrate
+//   cd backend && RESERVE_DB=/tmp/slides.sqlite3 python manage.py setlogin demo   # учётка стенда (пароль спросит)
 //   cd backend && RESERVE_DB=/tmp/slides.sqlite3 python manage.py runserver 127.0.0.1:8011
 //   cd frontend && API_TARGET=http://127.0.0.1:8011 npx vite --port 5181 --bypass-lock
-//   node docs/slides/shoot.mjs              # снимки → docs/slides/img/*.png, затем PDF → docs/presentation.pdf
+//   APP_USER=demo APP_PASSWORD=… node docs/slides/shoot.mjs   # снимки → docs/slides/img/*.png, затем PDF
 //   node docs/slides/shoot.mjs --pdf-only   # только PDF из docs/slides.html
 //   node docs/slides/shoot.mjs --shots-only # только снимки
-// Переменные: APP_URL (по умолчанию http://localhost:5181), CHROME (путь к Chrome), PREVIEW_DIR (снимки слайдов).
+// Переменные: APP_URL (по умолчанию http://localhost:5181), APP_USER и APP_PASSWORD (вход на стенд; сервер без входа —
+// не нужны), CHROME (путь к Chrome), PREVIEW_DIR (снимки слайдов).
 
 import { spawn } from "node:child_process"
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
@@ -26,6 +28,8 @@ const PORT = Number(process.env.CDP_PORT ?? 9333)
 const PDF_ONLY = process.argv.includes("--pdf-only")
 const SHOTS_ONLY = process.argv.includes("--shots-only")
 const PREVIEW = process.env.PREVIEW_DIR
+const USER = process.env.APP_USER
+const PASSWORD = process.env.APP_PASSWORD
 
 if (!PDF_ONLY && /overclocking\.kz/.test(APP)) {
   console.error("Сценарий очищает склад и создаёт заказы — на рабочем сайте не запускаю. Нужен локальный стенд (APP_URL).")
@@ -183,14 +187,31 @@ async function rectOf(sel, text, pad = 12, until) {
   `)
 }
 
+/** Запрос к API из открытой страницы: с её cookie сессии и токеном CSRF — как у самого приложения. */
 async function api(path, body) {
-  const r = await fetch(`${APP}/api${path}`, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-  const text = await r.text()
-  try {
-    return JSON.parse(text)
-  } catch {
-    return text
-  }
+  const init =
+    body === undefined
+      ? "{}"
+      : `{ method: "POST", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRFToken": csrf } : {}) }, body: ${JSON.stringify(JSON.stringify(body))} }`
+  return ev(`
+    const m = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+    const csrf = m ? decodeURIComponent(m[1]) : null;
+    const r = await fetch(${JSON.stringify(`/api${path}`)}, ${init});
+    const text = await r.text();
+    try { return JSON.parse(text) } catch { return text }`)
+}
+
+/** Вход на стенд из страницы (cookie сессии остаётся в браузере). Сервер без входа (404) — пропускаем. */
+async function signIn() {
+  const status = await ev(`return (await fetch("/api/auth/me/")).status`)
+  if (status !== 401) return
+  if (!USER || !PASSWORD) throw new Error("Стенд требует вход: задайте APP_USER и APP_PASSWORD (учётка — manage.py setlogin <логин>)")
+  const res = await ev(`
+    const r = await fetch("/api/auth/login/", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: ${JSON.stringify(USER)}, password: ${JSON.stringify(PASSWORD)} }) });
+    return r.status`)
+  if (res !== 200) throw new Error(`Вход на стенд не удался: HTTP ${res}`)
+  console.log("вход на стенд:", USER)
 }
 
 // ── Сценарий снимков: история из задания ───────────────────────────────────────────────────────────────────
@@ -208,6 +229,7 @@ async function scenes() {
     sessionStorage.clear();
     sessionStorage.setItem("reserve:manager", JSON.stringify("Менеджер 1"));
     return true`)
+  await signIn()
 
   // 1. Заказ X и частичная выдача E1 с повтором
   await api("/reset/", {})

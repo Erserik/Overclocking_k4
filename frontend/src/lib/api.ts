@@ -1,7 +1,9 @@
 // Клиент API «Резерв+». Ответы 4xx по делу (дефицит, конфликт ключа, ошибка ввода) — не исключения,
 // а исходы: экран показывает каждый по-своему. «Ответа нет» (сеть, таймаут, 5xx) — отдельный исход:
 // сервер мог успеть выполнить запрос, поэтому повтор идёт только с тем же ключом.
+// «Нужно войти» (401) — тоже отдельно: запрос не выполнен, приложение показывает экран входа.
 
+import { isAuthRequired, readCookie } from "./auth"
 import type {
   ArenaMode,
   ArenaOrder,
@@ -40,12 +42,26 @@ export class ApiError extends Error {
   get outcomeUnknown(): boolean {
     return this.status === 0 || this.status >= 500
   }
+
+  /** Сервер не пустил без входа — запрос не выполнен. */
+  get authRequired(): boolean {
+    return isAuthRequired(this.status, this.body)
+  }
+}
+
+const AUTH_EVENT = "reserve:auth-required"
+
+/** Любой запрос получил «нужно войти» (сессии нет или она закончилась) — экран входа подписан на это. */
+export function onAuthRequired(cb: () => void) {
+  window.addEventListener(AUTH_EVENT, cb)
+  return () => window.removeEventListener(AUTH_EVENT, cb)
 }
 
 type Sent<T> = { status: number; data: T }
 
 function httpMessage(status: number): string {
   if (status >= 500) return `Сервер ответил ошибкой ${status}`
+  if (status === 401) return "Нужно войти"
   if (status === 404) return "Не найдено"
   return `Ошибка ${status}`
 }
@@ -54,12 +70,18 @@ async function send<T>(method: "GET" | "POST", path: string, body?: unknown, tim
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
+    const headers: Record<string, string> = { Accept: "application/json" }
+    if (body !== undefined) headers["Content-Type"] = "application/json"
+    // Django проверяет CSRF у записей вошедшего пользователя: токен — из cookie csrftoken, которую ставит сервер
+    const csrf = method === "GET" ? null : readCookie(document.cookie, "csrftoken")
+    if (csrf) headers["X-CSRFToken"] = csrf
     let res: Response
     try {
       res = await fetch(`${BASE}${path}`, {
         method,
-        headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
+        headers,
         body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: "same-origin",
         signal: ctrl.signal,
       })
     } catch {
@@ -81,7 +103,10 @@ async function send<T>(method: "GET" | "POST", path: string, body?: unknown, tim
     }
     if (!res.ok) {
       const b = data && typeof data === "object" && !Array.isArray(data) ? (data as ErrorBody) : null
-      throw new ApiError(res.status, b, (typeof b?.message === "string" && b.message) || httpMessage(res.status))
+      const err = new ApiError(res.status, b, (typeof b?.message === "string" && b.message) || httpMessage(res.status))
+      // Ответы самого входа (неверный пароль) экран входа разбирает сам
+      if (err.authRequired && !path.startsWith("/auth/")) window.dispatchEvent(new Event(AUTH_EVENT))
+      throw err
     }
     return { status: res.status, data: data as T }
   } finally {
@@ -90,6 +115,21 @@ async function send<T>(method: "GET" | "POST", path: string, body?: unknown, tim
 }
 
 const get = async <T>(path: string) => (await send<T>("GET", path)).data
+
+// ── Вход ──────────────────────────────────────────────────────────────────────────────────────────────
+
+export type Me = { username: string }
+
+/** Кто вошёл. 401 — никто; 404 — сервер без входа (старая версия), пускаем как раньше. */
+export const getMe = () => get<Me>("/auth/me/")
+
+export async function login(username: string, password: string) {
+  return (await send<Me | null>("POST", "/auth/login/", { username, password })).data
+}
+
+export async function logout() {
+  await send<unknown>("POST", "/auth/logout/", {})
+}
 
 // ── Чтение ────────────────────────────────────────────────────────────────────────────────────────────
 

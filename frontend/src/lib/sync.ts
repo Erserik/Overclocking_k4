@@ -1,7 +1,8 @@
 // Связь вкладок одного браузера: после любой записи вкладка сообщает остальным, и те сразу
 // перечитывают склад и заказы (плюс опрос раз в 3 с — на случай другого браузера или устройства).
+// Вход и выход — тем же каналом: вышли в одной вкладке — экран входа во всех.
 
-export type SyncMessage = { type: "changed" } | { type: "reset" }
+export type SyncMessage = { type: "changed" } | { type: "reset" } | { type: "auth"; state: "in" | "out" }
 
 const channel: BroadcastChannel | null = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("reserve-plus") : null
 
