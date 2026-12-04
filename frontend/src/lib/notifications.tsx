@@ -139,14 +139,24 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { manager } = useManager()
   const qc = useQueryClient()
   const [items, setItems] = useState<AppNotification[]>(() => readStored<AppNotification[]>(STORE_KEY, []))
-  const lastId = useRef<number | null>(null)
+  /** Курсор ленты: последнее увиденное событие (id и время). id после «Чистого склада» начинаются заново,
+   *  поэтому одного id мало — сверяем и время записи. */
+  const last = useRef<{ id: number; at: string } | null>(null)
   const avail = useRef<Record<string, number> | null>(null)
   const localResetAt = useRef(0)
   const managerRef = useRef(manager)
   managerRef.current = manager
 
   useEffect(() => writeStored(STORE_KEY, items), [items])
-  useEffect(() => onReset(() => (localResetAt.current = Date.now())), [])
+  // «Чистый склад» обнуляет и id журнала (бэкенд сбрасывает счётчик SQLite) — курсор ленты тоже с нуля
+  useEffect(
+    () =>
+      onReset(() => {
+        localResetAt.current = Date.now()
+        if (last.current != null) last.current = { id: 0, at: "" }
+      }),
+    [],
+  )
 
   const push = useCallback((list: AppNotification[]) => {
     if (!list.length) return
@@ -161,7 +171,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       // Старт: история не нужна — слушаем только то, что случится дальше
       try {
         const [journal, products] = await Promise.all([api.getJournal(), api.getProducts()])
-        lastId.current = journal.reduce((m, e) => Math.max(m, e.id), 0)
+        const top = journal.reduce<JournalEntry | null>((m, e) => (m == null || e.id > m.id ? e : m), null)
+        last.current = top ? { id: top.id, at: top.at } : { id: 0, at: "" }
         avail.current = Object.fromEntries(products.map((p) => [p.sku, p.available]))
       } catch {
         // сервер недоступен — попробуем на следующем такте
@@ -172,13 +183,22 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       if (busy || stopped || document.visibilityState === "hidden") return
       busy = true
       try {
-        if (lastId.current == null || avail.current == null) {
+        if (last.current == null || avail.current == null) {
           await init()
           return
         }
-        const events = await api.getJournal({ after: lastId.current })
+        const cur = last.current
+        // Просим на одно событие раньше: первым должно прийти последнее увиденное. Если его нет или оно другое —
+        // журнал начался заново (сброс склада из другого браузера), читаем ленту с начала.
+        let events = await api.getJournal({ after: Math.max(cur.id - 1, 0) })
+        if (cur.id > 0) {
+          const head = events[0]
+          if (head && head.id === cur.id && head.at === cur.at) events = events.slice(1)
+          else events = await api.getJournal({ after: 0 })
+        }
         if (!events.length) return
-        lastId.current = events.reduce((m, e) => Math.max(m, e.id), lastId.current)
+        const tail = events[events.length - 1]
+        last.current = { id: tail.id, at: tail.at }
         void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "experiment" })
 
         const me = managerRef.current
