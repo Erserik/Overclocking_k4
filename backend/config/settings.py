@@ -1,4 +1,4 @@
-"""Настройки «Резерв+». Учебный прототип: SQLite, без авторизации, всё локально."""
+"""Настройки «Резерв+». Учебный прототип: SQLite, вход по логину (сессии Django), всё локально."""
 import os
 from pathlib import Path
 
@@ -11,14 +11,20 @@ ALLOWED_HOSTS = os.environ.get('RESERVE_HOSTS', '*').split(',')
 INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.auth',
+    'django.contrib.sessions',
     'corsheaders',
     'rest_framework',
     'stock',
 ]
 
+# Вход на сайт (04.12.2026, владелец: «сделай авторизацию на сайте, чтобы другие не заходили») — сессии Django:
+# cookie HttpOnly, CSRF на изменяющих запросах (DRF SessionAuthentication).
 MIDDLEWARE = [
+    'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -49,11 +55,23 @@ USE_I18N = True
 USE_TZ = True
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [],
-    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
-    'UNAUTHENTICATED_USER': None,
+    'DEFAULT_AUTHENTICATION_CLASSES': ['stock.authentication.SessionAuth'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'EXCEPTION_HANDLER': 'stock.authentication.exception_handler',
+    'DEFAULT_THROTTLE_RATES': {'login': '10/min'},
 }
+
+SECURE = os.environ.get('RESERVE_SECURE', '0') == '1'      # прод за nginx по HTTPS
+SESSION_COOKIE_AGE = 7 * 24 * 3600
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = SECURE
+CSRF_COOKIE_SECURE = SECURE
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = ['https://itfest.overclocking.kz', 'https://api-itfest.overclocking.kz',
+                        'http://localhost:5180', 'http://127.0.0.1:5180', 'http://localhost:5181',
+                        'http://127.0.0.1:5181']
 
 CORS_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5180',
                         'http://127.0.0.1:5180', 'https://itfest.overclocking.kz']

@@ -3,6 +3,23 @@
 Бэкенд: Django + DRF, `http://127.0.0.1:8010/api/`. Фронтенд в dev-режиме проксирует `/api` на этот адрес.
 Все числа — целые (штуки), деньги — целые тенге. Ошибки — JSON с полем `error`.
 
+## Вход (сессии Django)
+
+Все `/api/*`, кроме трёх ниже, — только после входа. Без сессии — **401** `{"error": "auth_required",
+"message": "Нужно войти"}`, заголовок `WWW-Authenticate: Session` (не `Basic` — браузер не покажет своё окно).
+
+| Запрос | Ответ |
+|---|---|
+| `GET /api/auth/me/` | вошёл — 200 `{"username"}`; нет — 401 `auth_required`; всегда ставит cookie `csrftoken` |
+| `POST /api/auth/login/` `{"username", "password"}` | 200 `{"username"}` + cookie сессии (HttpOnly, SameSite=Lax, 7 дней; на проде Secure); неверно — 400 `bad_credentials`; больше 10 попыток в минуту с адреса — 429 `throttled` |
+| `POST /api/auth/logout/` | 204 |
+
+- Изменяющие запросы после входа — с заголовком `X-CSRFToken` = cookie `csrftoken`, иначе 403 `{"error": "csrf"}`.
+  После входа Django меняет `csrftoken` — читать cookie на каждом запросе, не кэшировать.
+- Доверенные адреса для CSRF: `https://itfest.overclocking.kz`, `https://api-itfest.overclocking.kz`, dev —
+  `http://localhost:5180/5181` и `127.0.0.1` (прокси Vite с `changeOrigin` работает как есть).
+- Логин заводит владелец на сервере: `python manage.py setlogin <логин>` (пароль спросит дважды; в git его нет).
+
 ## Товар (SKU)
 
 ```json
