@@ -1,7 +1,7 @@
 // Эксперимент A/B/C: 4 последовательности × 3 расписания = 12 прогонов на режим.
 // Сводка по режимам, разбор одного сбоя в B (лента чтений и записей) и все строки результата.
 
-import { CircleCheck, CircleX, RefreshCw, Terminal } from "lucide-react"
+import { CircleCheck, CircleX, Download, RefreshCw, Terminal } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { ArenaLog } from "@/components/app/ArenaLog"
@@ -9,6 +9,7 @@ import { PageHeader, Section } from "@/components/app/bits"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ApiError } from "@/lib/api"
+import { downloadCsv, stamp } from "@/lib/csv"
 import { int } from "@/lib/format"
 import { useExperiment } from "@/lib/queries"
 import type { ExperimentRow } from "@/lib/types"
@@ -199,6 +200,24 @@ export function ExperimentPage() {
                     {m === "all" ? "Все режимы" : m}
                   </button>
                 ))}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  disabled={rows.length === 0}
+                  onClick={() =>
+                    downloadCsv(
+                      `эксперимент_${stamp()}.csv`,
+                      ["сценарий", "название", "режим", "порядок", "ожидаемо", "фактически", "корректно", "дефицит", "повторные списания", "время, мс", "ответы"],
+                      rows.map((r) => [
+                        r.scenario, r.scenario_name, r.mode, r.order_label || r.order, r.expected, r.actual, r.correct, r.deficit, r.duplicates, r.time_ms,
+                        r.responses ? Object.entries(r.responses).map(([k, v]) => `${k} ${v.join(", ")}`).join(" | ") : "",
+                      ]),
+                    )
+                  }
+                >
+                  <Download />
+                  CSV
+                </Button>
                 <button
                   type="button"
                   onClick={() => setOnlyFails((v) => !v)}

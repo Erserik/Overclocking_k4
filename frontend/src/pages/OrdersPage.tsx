@@ -8,16 +8,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 
 import { KeyText, ManagerTag, PageHeader, StatusChip } from "@/components/app/bits"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import ConfirmDialog from "@/components/shared/ConfirmDialog"
+import EmptyState from "@/components/shared/EmptyState"
+import HeaderStat from "@/components/shared/HeaderStat"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -520,6 +513,14 @@ export function OrdersPage() {
       <PageHeader
         title="Заказы"
         description="Каждая операция — один раз: у выдачи и отмены свой ключ, повтор с ним склад не меняет. Отмена после частичной выдачи освобождает только невыданное."
+        actions={
+          counts.all > 0 ? (
+            <>
+              <HeaderStat label="Активных" value={counts.active} dotClass="bg-status-reserved" />
+              <HeaderStat label="В резерве" value={`${units(all.filter((o) => ACTIVE.has(o.status)).reduce((n, o) => n + remainingUnits(o), 0))}`} dotClass="bg-unit-reserved" />
+            </>
+          ) : undefined
+        }
       />
 
       <div role="tablist" aria-label="Какие заказы показать" className="flex flex-wrap gap-1.5">
@@ -547,16 +548,18 @@ export function OrdersPage() {
           ))}
         </div>
       ) : list.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed bg-card/60 p-6">
-          <ClipboardList className="size-6 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
-            {all.length === 0 ? "Заказов пока нет. Подтвердите первый — он появится здесь со статусом «В резерве»." : "В этом разделе заказов нет."}
-          </p>
-          {all.length === 0 && (
-            <Button asChild size="sm">
-              <a href={href("order")}>Новый заказ</a>
-            </Button>
-          )}
+        <div className="rounded-xl border border-border bg-card shadow-sm">
+          <EmptyState
+            icon={ClipboardList}
+            title={all.length === 0 ? "Заказов пока нет" : "В этом разделе заказов нет"}
+            hint={all.length === 0 ? "Подтвердите первый — он появится здесь со статусом «В резерве»." : "Выберите другой фильтр выше."}
+          >
+            {all.length === 0 && (
+              <Button asChild size="sm">
+                <a href={href("order")}>Новый заказ</a>
+              </Button>
+            )}
+          </EmptyState>
         </div>
       ) : (
         <div className="space-y-4">
@@ -581,29 +584,19 @@ export function OrdersPage() {
         </div>
       )}
 
-      <AlertDialog open={!!cancelFor} onOpenChange={(v) => !v && setCancelFor(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Отменить заказ {cancelFor?.number}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Невыданный резерв ({units(cancelFor ? remainingUnits(cancelFor) : 0)}) вернётся в доступное. Уже выданное
-              остаётся выданным.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Не отменять</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (cancelFor) void run(cancelFor, "cancel")
-                setCancelFor(null)
-              }}
-            >
-              Отменить заказ
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!cancelFor}
+        onOpenChange={(v) => !v && setCancelFor(null)}
+        icon={Ban}
+        title={`Отменить заказ ${cancelFor?.number ?? ""}?`}
+        description={`Невыданный резерв (${units(cancelFor ? remainingUnits(cancelFor) : 0)}) вернётся в доступное. Уже выданное остаётся выданным.`}
+        confirmLabel="Отменить заказ"
+        cancelLabel="Не отменять"
+        onConfirm={() => {
+          if (cancelFor) void run(cancelFor, "cancel")
+          setCancelFor(null)
+        }}
+      />
 
       <Dialog open={!!issueFor} onOpenChange={(v) => !v && setIssueFor(null)}>
         <DialogContent>

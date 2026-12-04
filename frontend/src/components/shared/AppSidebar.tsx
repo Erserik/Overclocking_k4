@@ -148,7 +148,7 @@ export function ManagerSwitch({ compact = false, onDark = true }: { compact?: bo
             )}
           >
             <span aria-hidden className={cn("size-2 shrink-0 rounded-full", i === 0 ? "bg-manager-1" : "bg-manager-2")} />
-            <span className="truncate">{compact ? `М${i + 1}` : m}</span>
+            <span className={cn(!compact && "truncate")}>{compact ? `М${i + 1}` : m}</span>
             {!compact && active && <span className="ml-auto text-[11px] font-normal text-sidebar-muted">эта вкладка</span>}
           </button>
         )

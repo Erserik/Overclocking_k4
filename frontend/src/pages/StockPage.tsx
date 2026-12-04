@@ -4,17 +4,8 @@ import { toast } from "sonner"
 
 import { Figure, PageHeader, Section } from "@/components/app/bits"
 import { UnitBar, UnitLegend } from "@/components/app/UnitBar"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+import ConfirmDialog from "@/components/shared/ConfirmDialog"
+import HeaderStat from "@/components/shared/HeaderStat"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -37,27 +28,19 @@ function ResetButton() {
   })
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" disabled={reset.isPending}>
-          <RotateCcw />
-          Чистый склад
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Вернуть склад к исходному?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Остатки станут как в учебном наборе, резервы — нулевые. Все заказы и журнал удаляются для обоих
-            менеджеров. Так начинается каждый контрольный прогон.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Оставить как есть</AlertDialogCancel>
-          <AlertDialogAction onClick={() => reset.mutate()}>Очистить склад</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      icon={RotateCcw}
+      title="Вернуть склад к исходному?"
+      description="Остатки станут как в учебном наборе, резервы — нулевые. Все заказы и журнал удаляются для обоих менеджеров. Так начинается каждый контрольный прогон."
+      confirmLabel="Очистить склад"
+      cancelLabel="Оставить как есть"
+      onConfirm={() => reset.mutate()}
+    >
+      <Button variant="outline" disabled={reset.isPending}>
+        <RotateCcw />
+        Чистый склад
+      </Button>
+    </ConfirmDialog>
   )
 }
 
@@ -119,7 +102,17 @@ export function StockPage() {
       <PageHeader
         title="Склад"
         description="Доступно = на складе − в резерве. Новый заказ резервирует только доступное; данные обновляются каждые 3 секунды и сразу после действий во второй вкладке."
-        actions={<ResetButton />}
+        actions={
+          <>
+            {list.length > 0 && (
+              <>
+                <HeaderStat label="Доступно" value={`${int(list.reduce((n, p) => n + p.available, 0))} шт.`} dotClass="bg-unit-available" />
+                <HeaderStat label="В резерве" value={`${int(list.reduce((n, p) => n + p.reserved, 0))} шт.`} dotClass="bg-unit-reserved" />
+              </>
+            )}
+            <ResetButton />
+          </>
+        }
       />
 
       <CheckLine />

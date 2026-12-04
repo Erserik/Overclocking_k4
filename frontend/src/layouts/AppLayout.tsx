@@ -57,8 +57,8 @@ export default function AppLayout({ route, children }: { route: Route; children:
             <Menu className="size-5" />
           </Button>
           <Logo className="size-8 rounded-lg text-sm" />
-          <span className="truncate text-sm font-bold">Резерв+</span>
-          <div className="ml-auto flex items-center gap-1">
+          <span className="hidden truncate text-sm font-bold min-[420px]:inline">Резерв+</span>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <ManagerSwitch compact onDark={false} />
             <NotificationBell tone="plain" />
             <ThemeToggle onDark={false} />

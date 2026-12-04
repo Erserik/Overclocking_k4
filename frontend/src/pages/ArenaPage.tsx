@@ -365,7 +365,7 @@ export function ArenaPage() {
                 <p className="font-bold">Двойная продажа</p>
                 <p className="text-sm">
                   Обещано больше, чем есть на складе:{" "}
-                  {race.oversold.map((o) => `${o.sku} — на ${int(o.short)} шт.`).join(", ")}. Режим {race.mode} пропустил оба заказа.
+                  {race.oversold.map((o) => `${o.sku} — на ${int(o.short)} шт.`).join(", ")} Режим {race.mode} пропустил оба заказа.
                 </p>
               </div>
             </div>

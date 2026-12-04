@@ -1,13 +1,15 @@
 // Журнал операций и «Жизнь товара»: каждое изменение остатка и резерва с ключом, менеджером и итогом после.
 
-import { CircleAlert, ShieldCheck } from "lucide-react"
+import { CircleAlert, Download, ShieldCheck } from "lucide-react"
 import { useMemo } from "react"
 
 import { KeyText, ManagerTag, PageHeader, Section } from "@/components/app/bits"
 import { UnitBar, UnitLegend } from "@/components/app/UnitBar"
+import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { downloadCsv, stamp } from "@/lib/csv"
 import { int, signed, time } from "@/lib/format"
 import { useJournal, useOrders, useProducts } from "@/lib/queries"
 import { href, replaceParams, useRoute } from "@/lib/router"
@@ -66,7 +68,8 @@ function Operations({ sku, order }: { sku: string; order: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2 lg:max-w-xl">
+      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:max-w-xl">
         <Select value={sku || "all"} onValueChange={(v) => setFilter({ sku: v === "all" ? "" : v })}>
           <SelectTrigger aria-label="Товар">
             <SelectValue />
@@ -93,6 +96,21 @@ function Operations({ sku, order }: { sku: string; order: string }) {
             ))}
           </SelectContent>
         </Select>
+      </div>
+        <Button
+          variant="outline"
+          disabled={rows.length === 0}
+          onClick={() =>
+            downloadCsv(
+              `журнал_${stamp()}.csv`,
+              ["id", "время", "заказ", "операция", "ключ", "менеджер", "товар", "Δ склад", "Δ резерв", "склад после", "резерв после", "доступно после", "примечание"],
+              [...rows].reverse().map((e) => [e.id, e.at, e.order_number, e.op_label, e.op_key, e.session, e.sku, e.d_on_hand, e.d_reserved, e.on_hand_after, e.reserved_after, e.available_after, e.note]),
+            )
+          }
+        >
+          <Download />
+          CSV
+        </Button>
       </div>
 
       <Section bodyClassName="p-0">
