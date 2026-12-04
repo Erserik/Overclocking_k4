@@ -179,7 +179,18 @@ export function ThemeToggle({ onDark = true, className }: { onDark?: boolean; cl
   )
 }
 
-function SidebarContent({ route, onNavigate, onOpenPalette }: { route: Route; onNavigate?: () => void; onOpenPalette: () => void }) {
+function SidebarContent({
+  route,
+  onNavigate,
+  onOpenPalette,
+  inSheet = false,
+}: {
+  route: Route
+  onNavigate?: () => void
+  onOpenPalette: () => void
+  /** В выезжающем листе на телефоне: колокольчик уже есть в верхней строке, а справа — кнопка закрытия листа */
+  inSheet?: boolean
+}) {
   const [openState, setOpenState] = useState<Record<string, boolean>>(() => readStored(MENU_KEY, {}, "local"))
   const orders = useOrders()
   const active = (orders.data ?? []).filter((o) => o.status === "reserved" || o.status === "partially_issued").length
@@ -194,13 +205,13 @@ function SidebarContent({ route, onNavigate, onOpenPalette }: { route: Route; on
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <div className="flex items-center gap-3 px-4 pt-5 pb-3">
+      <div className={cn("flex items-center gap-3 px-4 pt-5 pb-3", inSheet && "pr-12")}>
         <Logo />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[15px] font-bold tracking-tight">Резерв+</div>
           <div className="truncate text-[11px] text-sidebar-muted">резерв товара под заказы</div>
         </div>
-        <NotificationBell />
+        {!inSheet && <NotificationBell />}
       </div>
 
       <div className="px-3 pb-2">
@@ -274,10 +285,13 @@ export default function AppSidebar({
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={(open) => !open && onMobileClose()}>
-        <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
+        <SheetContent
+          side="left"
+          className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground [&>button]:text-sidebar-muted [&>button]:hover:text-sidebar-foreground"
+        >
           <SheetTitle className="sr-only">Меню</SheetTitle>
           <SheetDescription className="sr-only">Разделы «Резерв+»</SheetDescription>
-          <SidebarContent route={route} onNavigate={onMobileClose} onOpenPalette={onOpenPalette} />
+          <SidebarContent route={route} onNavigate={onMobileClose} onOpenPalette={onOpenPalette} inSheet />
         </SheetContent>
       </Sheet>
     </>

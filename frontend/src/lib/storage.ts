@@ -31,9 +31,16 @@ export function writeStored(key: string, value: unknown, area: Area = "session")
   }
 }
 
-/** useState, который пишет в хранилище синхронно — до отправки запроса, а не после отрисовки. */
+/** useState, который пишет в хранилище синхронно — до отправки запроса, а не после отрисовки.
+ *  Сохранённый объект дополняется полями по умолчанию: вкладка могла сохранить его прошлой версией приложения. */
 export function useStoredState<T>(key: string, initial: () => T, area: Area = "session") {
-  const [value, setValue] = useState<T>(() => readStored<T | undefined>(key, undefined, area) ?? initial())
+  const [value, setValue] = useState<T>(() => {
+    const stored = readStored<T | undefined>(key, undefined, area)
+    if (stored === undefined || stored === null) return initial()
+    const base = initial()
+    const isPlain = (x: unknown) => typeof x === "object" && x !== null && !Array.isArray(x)
+    return isPlain(base) && isPlain(stored) ? ({ ...base, ...stored } as T) : stored
+  })
   const ref = useRef(value)
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
