@@ -282,12 +282,16 @@ def check():
     return {'ok': all(r['ok'] for r in rows), 'skus': rows}
 
 
-def journal(sku=None, order=None, limit=500):
+def journal(sku=None, order=None, limit=500, after=None):
+    """Журнал, новые сверху. `after` — только события новее этого id и по порядку (лента уведомлений: второй менеджер
+    зарезервировал, товар закончился и т. п.)."""
     qs = Movement.objects.select_related('order', 'product')
     if sku:
         qs = qs.filter(product_id=str(sku).upper())
     if order:
         qs = qs.filter(order_id=order)
+    if after not in (None, ''):
+        qs = qs.filter(id__gt=int(after)).order_by('id')
     return [{'id': m.id, 'at': m.at.isoformat(), 'order_id': m.order_id,
              'order_number': m.order.number if m.order_id else '', 'op': m.op, 'op_label': m.get_op_display(),
              'op_key': m.op_key, 'session': m.session, 'sku': m.product_id, 'd_on_hand': m.d_on_hand,

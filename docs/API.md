@@ -88,6 +88,9 @@ GET `/api/journal/?sku=N1&order=1` → новые сверху:
  "d_on_hand": -1, "d_reserved": -1, "on_hand_after": 4, "reserved_after": 2, "available_after": 2, "note": ""}
 ```
 
+`GET /api/journal/?after=<id>` — только события новее `id`, по порядку (для уведомлений: опрашивать раз в 2–3 с,
+показывать события других сеансов, `session` ≠ свой).
+
 Операции: `reserve` «Резерв», `issue` «Выдача», `cancel` «Отмена», `reject` «Отказ: дефицит» (изменения 0, пишется,
 чтобы было видно попытку), `reset` «Чистый склад».
 

@@ -108,3 +108,12 @@ def test_physical_vs_available_check_comparison():
     p1 = stock()['P1']
     assert 2 <= p1[0] and 2 > p1[2]
     assert services.confirm(Y, 'ky')[0] == 409
+
+
+def test_journal_after_returns_new_events_in_order():
+    last = services.journal()[0]['id']
+    services.confirm(X, 'kx', 'Менеджер 2')
+    new = services.journal(after=last)
+    assert [(e['op'], e['sku'], e['session']) for e in new] == [('reserve', 'N1', 'Менеджер 2'),
+                                                               ('reserve', 'P1', 'Менеджер 2')]
+    assert services.journal(after=new[-1]['id']) == []
