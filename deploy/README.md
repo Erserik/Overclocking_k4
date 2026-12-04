@@ -1,5 +1,9 @@
 # Выкладка «Резерв+» (itfest.overclocking.kz)
 
+**Выложено 04.12.2026:** https://itfest.overclocking.kz, API — https://api-itfest.overclocking.kz (сервер 78.40.109.231, SSH `-p 4905 ubuntu@`). Перевыкладка текущего коммита — `deploy/deploy.sh`.
+
+Служба на сервере называется `itfest-reserve` (`sudo systemctl status itfest-reserve`, логи — `journalctl -u itfest-reserve`).
+
 Сервер общий (на нём другие сайты) — трогаем только `/opt/itfest-reserve`, сайт nginx `itfest` и службу `itfest-backend`.
 
 1. Код: `rsync` каталога `backend/` (без `.venv`, баз и `experiment/lab.sqlite3`) и собранного `frontend/dist/` в `/opt/itfest-reserve/`.
