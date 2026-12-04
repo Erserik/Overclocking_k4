@@ -8,6 +8,7 @@ import { Toaster } from "sonner"
 
 import App from "./App"
 import { ManagerProvider } from "./lib/manager"
+import { NotificationsProvider } from "./lib/notifications"
 import { ThemeProvider, useTheme } from "./lib/theme"
 
 const queryClient = new QueryClient({
@@ -19,7 +20,7 @@ const queryClient = new QueryClient({
 
 function ThemedToaster() {
   const { theme } = useTheme()
-  return <Toaster theme={theme} richColors closeButton position="top-center" toastOptions={{ duration: 4500 }} />
+  return <Toaster theme={theme} richColors closeButton position="top-right" toastOptions={{ duration: 5000 }} />
 }
 
 createRoot(document.getElementById("root")!).render(
@@ -27,8 +28,10 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <ManagerProvider>
-          <App />
-          <ThemedToaster />
+          <NotificationsProvider>
+            <App />
+            <ThemedToaster />
+          </NotificationsProvider>
         </ManagerProvider>
       </ThemeProvider>
     </QueryClientProvider>

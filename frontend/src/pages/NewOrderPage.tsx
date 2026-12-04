@@ -16,7 +16,7 @@ import { analyzeDraft, linesPayload, validateDraft, withQtyText, type DraftRow }
 import { DRAFT_KEY, draftAfterReset, newDraft, newRow, type DraftState, type Outcome, type Phase } from "@/lib/draftStore"
 import { int, money, time, units } from "@/lib/format"
 import { useManager } from "@/lib/manager"
-import { qk, useProducts, useStockChanged } from "@/lib/queries"
+import { qk, useOrders, useProducts, useStockChanged } from "@/lib/queries"
 import { href } from "@/lib/router"
 import { useStoredState } from "@/lib/storage"
 import { onReset } from "@/lib/sync"
@@ -109,7 +109,7 @@ function RowEditor({
               )}
             </p>
           )}
-          {confirmed && view.qty != null && <p className="font-medium text-success">зарезервировано</p>}
+          {confirmed && view.qty != null && <p className="font-medium text-success-ink">зарезервировано</p>}
           {!confirmed && view.product && view.qty != null && (
             <p className="text-muted-foreground">
               доступно <span className="num font-semibold text-foreground">{int(view.available)}</span>
@@ -117,7 +117,7 @@ function RowEditor({
               {view.short > 0 ? (
                 <span className="font-semibold text-destructive">не хватает {int(view.short)}</span>
               ) : (
-                <span className="font-medium text-success">хватает</span>
+                <span className="font-medium text-success-ink">хватает</span>
               )}
               {view.duplicateOf != null && (
                 <span>
@@ -180,7 +180,7 @@ function Callout({ tone, icon, title, children }: { tone: "good" | "bad" | "warn
         "space-y-2 rounded-lg border p-3",
         tone === "good" && "border-success/35 bg-success/8",
         tone === "bad" && "border-destructive/40 bg-destructive/8",
-        tone === "warn" && "border-unit-reserved/45 bg-unit-reserved/10",
+        tone === "warn" && "border-warning/60 bg-warning/12",
         tone === "info" && "border-primary/30 bg-primary/6",
       )}
     >
@@ -217,7 +217,7 @@ function OutcomeView({
   switch (outcome.kind) {
     case "created":
       return (
-        <Callout tone="good" icon={<CircleCheck className="text-success" />} title={<>Заказ {outcome.order.number} подтверждён — в резерве{at}</>}>
+        <Callout tone="good" icon={<CircleCheck className="text-success-ink" />} title={<>Заказ {outcome.order.number} подтверждён — в резерве{at}</>}>
           <p>ID {outcome.order.id}. Все позиции зарезервированы одной операцией.</p>
         </Callout>
       )
@@ -314,6 +314,7 @@ function ConfirmedOrder({ order }: { order: Order }) {
 export function NewOrderPage() {
   const { manager } = useManager()
   const products = useProducts()
+  const orders = useOrders()
   const list = useMemo(() => products.data ?? [], [products.data])
   const qc = useQueryClient()
   const changed = useStockChanged()
@@ -548,7 +549,7 @@ export function NewOrderPage() {
               </div>
             ) : (
               <div className="space-y-2">
-                {draft.order && <ConfirmedOrder order={draft.order} />}
+                {draft.order && <ConfirmedOrder order={orders.data?.find((o) => o.id === draft.order?.id) ?? draft.order} />}
                 <Button className="h-11 w-full text-base" onClick={startNewDraft}>
                   <Plus />
                   Новый заказ

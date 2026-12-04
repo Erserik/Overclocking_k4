@@ -3,9 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Тема взята из UI-кита команды (shadcn/ui, new-york): цвета light/dark, --radius, шрифт.
-   Свои токены «Резерв+»: состояния единицы товара (--unit-*) и цвета менеджеров (--manager-*).
-   Цвета состояний проверены валидатором палитры (светлая и тёмная поверхность). */
+/* «Резерв+» в цветах МУИТ: бордовый #A42421 (наведение #8C1D1B), графит #242424 (текст и боковая панель),
+   золото #E8B64B (акцент, предупреждения), зелёный #27C27A (успех), красный #DC1C1C (ошибка).
+   По умолчанию светлая тема, тёмная — переключателем. Каркас и компоненты — из UI-кита AsiaPan (shadcn/ui).
+   Цвета единиц товара (--unit-*) проверены валидатором палитры: различимы и при дальтонизме, в обеих темах. */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -13,15 +14,18 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
 
   --font-sans: var(--font-display);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-ink: var(--success-ink);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-ink: var(--warning-ink);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -30,6 +34,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -42,92 +47,135 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   --color-unit-issued: var(--unit-issued);
   --color-unit-reserved: var(--unit-reserved);
   --color-unit-available: var(--unit-available);
   --color-unit-oversold: var(--unit-oversold);
   --color-manager-1: var(--manager-1);
   --color-manager-2: var(--manager-2);
+
+  --color-status-reserved: var(--status-reserved);
+  --color-status-partial: var(--status-partial);
+  --color-status-issued: var(--status-issued);
+  --color-status-cancelled: var(--status-cancelled);
 }
 
 :root {
   --radius: 0.75rem;
 
   --font-display:
-    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
 
-  --success: #16a34a;
-  --success-foreground: #ffffff;
-  --info: #075056;
-  --info-foreground: #ffffff;
-  --warning: #ff9500;
-  --warning-foreground: #ffffff;
-
-  --background: #eaf4f1;
-  --foreground: #16232a;
+  --background: #f7f7f8;
+  --foreground: #242424;
   --card: #ffffff;
-  --card-foreground: #16232a;
+  --card-foreground: #242424;
   --popover: #ffffff;
-  --popover-foreground: #16232a;
-  --primary: #075056;
+  --popover-foreground: #242424;
+
+  --primary: #a42421;
+  --primary-hover: #8c1d1b;
   --primary-foreground: #ffffff;
-  --secondary: #74ccbf;
-  --secondary-foreground: #075056;
-  --muted: #f4f8f9;
-  --muted-foreground: #5a6e75;
-  --accent: #00e0c5;
-  --accent-foreground: #075056;
-  --destructive: #ff5a1f;
-  --border: #cfdde0;
-  --input: #cfdde0;
-  --ring: color-mix(in oklab, var(--primary) 55%, white 45%);
+  --secondary: #f6eceb;
+  --secondary-foreground: #8c1d1b;
+  --muted: #f1f1f3;
+  --muted-foreground: #66666e;
+  --accent: #fbf3df;
+  --accent-foreground: #242424;
+  --destructive: #dc1c1c;
+  --border: #e4e4e7;
+  --input: #dcdce0;
+  --ring: color-mix(in oklab, var(--primary) 60%, white 40%);
 
-  /* Единица товара: выдана (ушла со склада) · в резерве · доступна · перепродана */
-  --unit-issued: #a7b4b9;
-  --unit-reserved: #d99a00;
-  --unit-available: #009b8e;
-  --unit-oversold: #dc3c3d;
+  --success: #27c27a;
+  --success-foreground: #ffffff;
+  --success-ink: #137a4b;
+  --info: #2563eb;
+  --info-foreground: #ffffff;
+  --warning: #e8b64b;
+  --warning-foreground: #242424;
+  --warning-ink: #8a5d04;
 
-  --manager-1: #2f6fe4;
-  --manager-2: #c2410c;
+  /* Боковая панель — графит в обеих темах */
+  --sidebar: #242424;
+  --sidebar-foreground: #ededed;
+  --sidebar-muted: #a3a3a8;
+  --sidebar-primary: #a42421;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #313133;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #363638;
+  --sidebar-ring: #e8b64b;
+
+  /* Единица товара: выдана (штриховка) · в резерве (штриховка) · доступна · обещана сверх наличия */
+  --unit-issued: #b9b9c0;
+  --unit-reserved: #c27c12;
+  --unit-available: #12a074;
+  --unit-oversold: #dc1c1c;
+
+  --manager-1: #a42421;
+  --manager-2: #2563eb;
+
+  --status-reserved: #e8b64b;
+  --status-partial: #2563eb;
+  --status-issued: #27c27a;
+  --status-cancelled: #9b9ba3;
 }
 
 .dark {
-  --background: #101922;
-  --foreground: oklch(0.985 0 0);
+  --background: #18181b;
+  --foreground: #f4f4f5;
+  --card: #1f1f23;
+  --card-foreground: #f4f4f5;
+  --popover: #1f1f23;
+  --popover-foreground: #f4f4f5;
 
-  --success: #16a34a;
-  --success-foreground: #ffffff;
-  --info: #2563eb;
-  --info-foreground: #ffffff;
-  --warning: #d97706;
-  --warning-foreground: #ffffff;
+  --primary: #c2302d;
+  --primary-hover: #a42421;
+  --primary-foreground: #ffffff;
+  --secondary: #2b1d1d;
+  --secondary-foreground: #f2c4c2;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #2c2618;
+  --accent-foreground: #f4f4f5;
+  --destructive: #ef4444;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: color-mix(in oklab, var(--primary) 65%, black 35%);
 
-  --card: color-mix(in oklab, #101922 70%, #0b1220 30%);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: color-mix(in oklab, #101922 75%, #0b1220 25%);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #00e0c5;
-  --primary-foreground: #075056;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: color-mix(in oklab, var(--primary) 55%, black 45%);
+  --success: #27c27a;
+  --success-ink: #3fd690;
+  --info: #3b82f6;
+  --warning: #e8b64b;
+  --warning-ink: #e8b64b;
 
-  --unit-issued: #4a5862;
-  --unit-reserved: #cc8f14;
-  --unit-available: #12a594;
-  --unit-oversold: #e5484d;
+  --sidebar: #111113;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-muted: #9d9da6;
+  --sidebar-primary: #c2302d;
+  --sidebar-accent: #1f1f23;
+  --sidebar-border: #27272a;
 
-  --manager-1: #6b9bf2;
-  --manager-2: #f0884a;
+  --unit-issued: #4b4b53;
+  --unit-oversold: #ef4444;
+
+  --manager-1: #e0605c;
+  --manager-2: #60a5fa;
+
+  --status-partial: #3b82f6;
+  --status-cancelled: #71717a;
 }
 
 @layer base {
@@ -139,28 +187,34 @@
 
   html,
   body {
-    min-height: 100%;
+    height: 100%;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-display);
-    /* Страница никогда не едет вбок: всё, что шире экрана, переносится или сворачивается в карточки */
     overflow-x: clip;
   }
 
-  /* Числа в таблицах и счётчиках — одной ширины, чтобы колонки не прыгали */
   .num {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Выданная единица — штриховка поверх серого: читается и без цвета (печать, дальтонизм) */
+/* Штриховка — второй признак, кроме цвета (печать, дальтонизм): выдано — 135°, в резерве — 45°, доступно — сплошная */
 .unit-hatch {
   background-image: repeating-linear-gradient(
     135deg,
-    color-mix(in oklab, var(--card) 55%, transparent) 0 1.5px,
+    color-mix(in oklab, var(--card) 60%, transparent) 0 1.5px,
     transparent 1.5px 5px
+  );
+}
+
+.unit-hatch-45 {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--card) 38%, transparent) 0 1.5px,
+    transparent 1.5px 4.5px
   );
 }
 
@@ -181,5 +235,28 @@
 @media (prefers-reduced-motion: reduce) {
   .unit-pulse {
     animation: none;
+  }
+}
+
+/* На телефоне таблица шире экрана прокручивается внутри своей карточки, а край подсказывает, что справа ещё есть */
+@media (max-width: 767px) {
+  .overflow-x-auto {
+    background-image:
+      linear-gradient(to right, var(--card) 40%, transparent),
+      linear-gradient(to left, var(--card) 40%, transparent),
+      radial-gradient(farthest-side at 0 50%, oklch(0 0 0 / 12%), transparent),
+      radial-gradient(farthest-side at 100% 50%, oklch(0 0 0 / 12%), transparent);
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-repeat: no-repeat;
+    background-size: 26px 100%, 26px 100%, 13px 100%, 13px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+}
+
+@media print {
+  aside,
+  nav,
+  header {
+    display: none !important;
   }
 }

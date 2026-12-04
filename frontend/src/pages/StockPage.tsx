@@ -74,7 +74,7 @@ function CheckLine() {
       )}
     >
       {check.data.ok ? (
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-ink" />
       ) : (
         <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
       )}

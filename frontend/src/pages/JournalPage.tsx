@@ -304,7 +304,7 @@ function Life({ sku }: { sku: string }) {
                     matches ? "border-success/30 bg-success/8" : "border-destructive/40 bg-destructive/10",
                   )}
                 >
-                  {matches ? <ShieldCheck className="size-4 shrink-0 text-success" /> : <CircleAlert className="size-4 shrink-0 text-destructive" />}
+                  {matches ? <ShieldCheck className="size-4 shrink-0 text-success-ink" /> : <CircleAlert className="size-4 shrink-0 text-destructive" />}
                   <span className="num">
                     Было: склад {int(startOn)}, резерв {int(startRes)}. Операции: склад {signed(sumOn)}, резерв {signed(sumRes)}. Стало: склад{" "}
                     {int(startOn + sumOn)}, резерв {int(startRes + sumRes)}

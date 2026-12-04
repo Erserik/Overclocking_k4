@@ -8,7 +8,7 @@ export type UnitParts = { issued?: number; onHand: number; reserved: number }
 
 const PARTS = [
   { key: "issued", label: "выдано", cls: "bg-unit-issued unit-hatch" },
-  { key: "reserved", label: "в резерве", cls: "bg-unit-reserved" },
+  { key: "reserved", label: "в резерве", cls: "bg-unit-reserved unit-hatch-45" },
   { key: "available", label: "доступно", cls: "bg-unit-available" },
   { key: "oversold", label: "обещано сверх наличия", cls: "bg-unit-oversold unit-pulse" },
 ] as const

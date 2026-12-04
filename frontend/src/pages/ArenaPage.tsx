@@ -192,7 +192,7 @@ function ResultCard({
           {r.manager ?? (isX ? "Менеджер 1" : "Менеджер 2")} · {r.session}
         </span>
         {r.ok ? (
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-success">
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-success-ink">
             <CircleCheck className="size-4" />
             прошёл
           </span>
@@ -371,7 +371,7 @@ export function ArenaPage() {
             </div>
           ) : (
             <div className="flex items-start gap-3 rounded-xl border border-success/40 bg-success/8 p-4">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success-ink" />
               <p className="text-sm">
                 <b>{okCount === 1 ? "Успешен ровно один заказ." : `Прошло заказов: ${okCount}.`}</b> Резерв не больше остатка, отклонённый заказ не оставил
                 резерва. Режим {race.mode}, {ORDERS.find((o) => o.key === race.order)?.label.toLowerCase()}, {time(race.at)}.
@@ -398,7 +398,7 @@ export function ArenaPage() {
                         same && rep.stockSame ? "border-success/40 bg-success/6" : "border-destructive/40 bg-destructive/8",
                       )}
                     >
-                      {same && rep.stockSame ? <CircleCheck className="mt-0.5 size-4 text-success" /> : <CircleAlert className="mt-0.5 size-4 text-destructive" />}
+                      {same && rep.stockSame ? <CircleCheck className="mt-0.5 size-4 text-success-ink" /> : <CircleAlert className="mt-0.5 size-4 text-destructive" />}
                       <span className="min-w-0 flex-1">
                         {rep.session}, ключ <KeyText value={shortKey(rep.key, 16)} className="text-[11px]" />: был ID {rep.originalId}, повтор вернул ID{" "}
                         <b>{rep.result.order_id ?? "—"}</b>

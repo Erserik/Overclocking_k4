@@ -99,10 +99,12 @@ export const getOrder = (id: number) => get<Order>(`/orders/${id}/`)
 export const getCheck = () => get<CheckResult>("/check/")
 export const getExperiment = () => get<Experiment>("/experiment/")
 
-export function getJournal(filter: { sku?: string; order?: number | string } = {}) {
+export function getJournal(filter: { sku?: string; order?: number | string; after?: number } = {}) {
   const q = new URLSearchParams()
   if (filter.sku) q.set("sku", filter.sku)
   if (filter.order != null && filter.order !== "") q.set("order", String(filter.order))
+  // after — только события новее этого id, по порядку (лента уведомлений)
+  if (filter.after != null) q.set("after", String(filter.after))
   const s = q.toString()
   return get<JournalEntry[]>(`/journal/${s ? `?${s}` : ""}`)
 }

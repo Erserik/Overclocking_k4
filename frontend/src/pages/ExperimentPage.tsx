@@ -24,7 +24,7 @@ const ORDER_TEXT: Record<string, string> = { xy: "X перед Y", yx: "Y пер
 
 function Verdict({ ok }: { ok: boolean }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-success">
+    <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-success-ink">
       <CircleCheck className="size-4" />
       верно
     </span>

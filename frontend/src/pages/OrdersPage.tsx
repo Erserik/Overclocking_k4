@@ -262,7 +262,7 @@ function IssueForm({
                   </div>
                 )}
                 {!o && tooMany && (
-                  <div className="text-xs text-unit-reserved">Больше остатка — сервер отклонит всю операцию</div>
+                  <div className="text-xs text-warning-ink">Больше остатка — сервер отклонит всю операцию</div>
                 )}
               </div>
               <Input
@@ -286,7 +286,7 @@ function IssueForm({
         </p>
       )}
       {lost && (
-        <p className="flex gap-2 rounded-lg border border-unit-reserved/45 bg-unit-reserved/10 p-3 text-sm">
+        <p className="flex gap-2 rounded-lg border border-warning/60 bg-warning/12 p-3 text-sm">
           <Unplug className="mt-0.5 size-4 shrink-0" />
           Ответ не получен. Нажмите «Повторить выдачу» — ключ {opText} тот же, второй раз не спишется.
         </p>
@@ -393,7 +393,7 @@ function OrderCard({
       </div>
 
       {pending && (
-        <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-unit-reserved/45 bg-unit-reserved/10 px-3 py-2 text-sm">
+        <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/60 bg-warning/12 px-3 py-2 text-sm">
           <span className="flex min-w-0 items-start gap-2">
             <Unplug className="mt-0.5 size-4 shrink-0" />
             <span>

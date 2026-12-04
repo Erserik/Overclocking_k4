@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
-import { AppShell } from "@/components/app/AppShell"
+import AppLayout from "@/layouts/AppLayout"
+
 import { resetStoredDraft } from "@/lib/draftStore"
 import { useRoute } from "@/lib/router"
 import { writeStored } from "@/lib/storage"
@@ -37,18 +38,14 @@ export default function App() {
   const { route } = useRoute()
   useCrossTabRefresh()
 
-  useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [route])
-
   return (
-    <AppShell route={route}>
+    <AppLayout route={route}>
       {route === "stock" && <StockPage />}
       {route === "order" && <NewOrderPage />}
       {route === "orders" && <OrdersPage />}
       {route === "journal" && <JournalPage />}
       {route === "arena" && <ArenaPage />}
       {route === "experiment" && <ExperimentPage />}
-    </AppShell>
+    </AppLayout>
   )
 }

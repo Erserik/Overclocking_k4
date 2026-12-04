@@ -10,8 +10,8 @@ const KEY = "reserve:theme"
 
 function initialTheme(): Theme {
   const saved = readStored<unknown>(KEY, null, "local")
-  if (saved === "light" || saved === "dark") return saved
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  // По умолчанию — светлая, как сайт МУИТ; тёмная — переключателем
+  return saved === "dark" ? "dark" : "light"
 }
 
 type Ctx = { theme: Theme; toggle: () => void }
@@ -22,7 +22,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark")
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#101922" : "#eaf4f1")
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#18181b" : "#a42421")
   }, [theme])
 
   const value = useMemo<Ctx>(
