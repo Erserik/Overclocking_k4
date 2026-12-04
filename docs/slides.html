@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Резерв+ — защита проекта, Co-Pilot 2026</title>
+    <style>
+      /* Слайды «Резерв+» в цветах приложения (МУИТ): бордовый, графит, золото.
+         Один слайд — 1280×720; PDF печатается из этого же файла: node docs/slides/shoot.mjs --pdf-only */
+      @font-face {
+        font-family: "Inter Slides";
+        src: url("slides/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 100 900;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+          U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Inter Slides";
+        src: url("slides/fonts/inter-cyrillic-wght-normal.woff2") format("woff2-variations");
+        font-weight: 100 900;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      :root {
+        --burgundy: #a42421;
+        --burgundy-dark: #8c1d1b;
+        --graphite: #242424;
+        --gold: #e8b64b;
+        --gold-ink: #8a5d04;
+        --green: #27c27a;
+        --green-ink: #137a4b;
+        --red: #dc1c1c;
+        --bg: #f7f7f8;
+        --card: #ffffff;
+        --muted: #66666e;
+        --line: #e4e4e7;
+        --unit-issued: #b9b9c0;
+        --unit-reserved: #c27c12;
+        --unit-available: #12a074;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #d9d9de;
+        color: var(--graphite);
+        font-family: "Inter Slides", "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings: "tnum" 0;
+      }
+      .slide {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        margin: 28px auto;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        background: var(--bg);
+        box-shadow: 0 10px 40px rgb(0 0 0 / 18%);
+        break-after: page;
+        page-break-after: always;
+      }
+      @media print {
+        html,
+        body {
+          background: none;
+        }
+        .slide {
+          margin: 0;
+          box-shadow: none;
+        }
+      }
+      .rail {
+        background: var(--graphite);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px 0 24px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: var(--burgundy);
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .num {
+        color: #9d9da6;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .num b {
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .body {
+        position: relative;
+        padding: 44px 60px 34px 56px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .kicker {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 42px;
+        line-height: 1.08;
+        letter-spacing: -0.021em;
+        font-weight: 800;
+        max-width: 1000px;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--burgundy);
+      }
+      .lead {
+        margin: 14px 0 0;
+        font-size: 19px;
+        line-height: 1.45;
+        color: var(--muted);
+        max-width: 900px;
+      }
+      h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        line-height: 1.25;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .num-t {
+        font-variant-numeric: tabular-nums;
+      }
+      .foot {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .foot a {
+        color: var(--burgundy);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        box-shadow: 0 12px 32px rgb(36 36 36 / 14%);
+        background: #fff;
+      }
+      .cap {
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+
+      /* ── 1. Проблема ── */
+      .gap {
+        margin-top: 34px;
+      }
+      .gap-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .gap-top b {
+        font-size: 30px;
+        color: var(--graphite);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+      }
+      .gap-bar {
+        display: flex;
+        gap: 4px;
+        height: 54px;
+      }
+      .gap-bar span {
+        border-radius: 8px;
+      }
+      .gap-real {
+        flex: 2250;
+        background: var(--unit-available);
+      }
+      .gap-ghost {
+        flex: 6000;
+        background-color: #f3c9c6;
+        background-image: repeating-linear-gradient(135deg, rgb(164 36 33 / 55%) 0 2px, transparent 2px 9px);
+        border: 2px dashed var(--burgundy);
+      }
+      .gap-labels {
+        display: grid;
+        grid-template-columns: 2250fr 6000fr;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .gap-labels div {
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .gap-labels b {
+        display: block;
+        font-size: 26px;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+      }
+      .gap-labels .g b {
+        color: var(--green-ink);
+      }
+      .gap-labels .r b {
+        color: var(--burgundy);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-top: 30px;
+      }
+
+      /* ── 2. Решение ── */
+      .sol {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 34px;
+        margin-top: 24px;
+        min-height: 0;
+      }
+      .feat {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      .feat div {
+        padding-left: 14px;
+        border-left: 3px solid var(--line);
+      }
+      .feat div:first-child {
+        border-left-color: var(--burgundy);
+      }
+      .feat b {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      .feat span {
+        font-size: 14.5px;
+        line-height: 1.42;
+        color: #44444a;
+      }
+      .collage {
+        position: relative;
+      }
+      .collage .main {
+        width: 100%;
+      }
+      .collage .over {
+        position: absolute;
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgb(36 36 36 / 24%);
+      }
+
+      /* ── 3. Защита ── */
+      .guard {
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        gap: 36px;
+        margin-top: 24px;
+      }
+      .layers {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .layer i {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        font-style: normal;
+        font-weight: 800;
+        font-size: 15px;
+        color: #fff;
+        background: var(--burgundy);
+      }
+      .layer:nth-child(2) i {
+        background: var(--gold);
+        color: var(--graphite);
+      }
+      .layer:nth-child(3) i {
+        background: var(--graphite);
+      }
+      .layer p {
+        font-size: 15.5px;
+        color: #3a3a40;
+      }
+      code {
+        font-family: "SF Mono", ui-monospace, Menlo, monospace;
+        font-size: 0.92em;
+        background: #ececef;
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+
+      /* ── 4. Проверки ── */
+      .checks {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 34px;
+        margin-top: 24px;
+        align-items: start;
+      }
+      .stat {
+        padding: 2px 0 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .stat:last-child {
+        border-bottom: 0;
+        margin-bottom: 0;
+      }
+      .stat b {
+        display: block;
+        font-size: 50px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat b small {
+        font-size: 24px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .stat span {
+        display: block;
+        margin-top: 6px;
+        font-size: 15px;
+        line-height: 1.42;
+        color: #3a3a40;
+      }
+      .stat.ok b {
+        color: var(--green-ink);
+      }
+
+      /* ── 5. Эксперимент ── */
+      .exp-cards {
+        margin-top: 22px;
+      }
+      .exp-low {
+        display: grid;
+        grid-template-columns: 1fr 520px;
+        gap: 34px;
+        margin-top: 22px;
+      }
+      .modes {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .modes p {
+        font-size: 15px;
+      }
+      .modes b {
+        display: inline-block;
+        width: 24px;
+      }
+      .lane {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px 12px;
+      }
+      .lane-h {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--muted);
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 7px;
+      }
+      .lane-h span::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background: var(--burgundy);
+      }
+      .lane-h span + span::before {
+        background: #2563eb;
+      }
+      .lane-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 5px;
+      }
+      .ev {
+        font-size: 13.5px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 4px 9px;
+      }
+      .ev.read {
+        border-color: rgb(18 160 116 / 55%);
+      }
+      .ev.write {
+        border-color: rgb(194 124 18 / 70%);
+        background: rgb(194 124 18 / 10%);
+      }
+      .ev.bad {
+        border-color: rgb(220 28 28 / 55%);
+        background: rgb(220 28 28 / 8%);
+        font-weight: 700;
+      }
+      .lane-total {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--red);
+      }
+
+      /* ── 6. ИИ ── */
+      .ai {
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ai-head,
+      .ai-row {
+        display: grid;
+        grid-template-columns: 250px 1fr 1fr;
+        gap: 22px;
+      }
+      .ai-head {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 0 20px;
+      }
+      .ai-row {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--burgundy);
+        border-radius: 12px;
+        padding: 15px 20px;
+      }
+      .ai-row h3 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .ai-row p {
+        font-size: 14.5px;
+        line-height: 1.45;
+        color: #3a3a40;
+      }
+      .ai-row p b {
+        color: var(--green-ink);
+      }
+
+      .how {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        background: var(--graphite);
+        color: #fff;
+      }
+      .how b {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 4px;
+        color: var(--gold);
+      }
+      .how span {
+        font-size: 14px;
+        line-height: 1.45;
+        color: #d4d4da;
+      }
+      .how code {
+        background: rgb(255 255 255 / 12%);
+        color: #fff;
+      }
+
+      /* ── 7. Дальше ── */
+      .next {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin-top: 30px;
+      }
+      .next .card {
+        padding: 22px 24px 24px;
+      }
+      .next h3 {
+        font-size: 20px;
+        margin-bottom: 14px;
+      }
+      .next ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .next li {
+        font-size: 17.5px;
+        line-height: 1.45;
+        padding-left: 18px;
+        position: relative;
+      }
+      .next li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 10px;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--unit-issued);
+      }
+      .next .go li::before {
+        background: var(--burgundy);
+      }
+      .demo {
+        margin-top: auto;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        background: var(--graphite);
+        color: #fff;
+      }
+      .demo + .foot {
+        margin-top: 0;
+      }
+      .demo b {
+        font-size: 24px;
+        letter-spacing: -0.01em;
+      }
+      .demo span {
+        color: #c8c8cf;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Проблема и пользователь -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>1</b>/7</span></aside>
+      <div class="body">
+        <p class="kicker">Резерв+ — рабочее место менеджера: резерв товара под заказы. Кейс BusinessTech, Co-Pilot 2026</p>
+        <h1>Учёт показывал 8 250. На полке было <em>2 250</em>.</h1>
+        <p class="lead">Реальный случай из нашего учёта производства: отгруженная партия в 6 000 штук не списалась — и её можно было продать второй раз.</p>
+
+        <div class="gap" role="img" aria-label="8 250 в учёте: 2 250 на полке и 6 000 отгруженных, но не списанных">
+          <div class="gap-top"><span>В системе</span><b>8 250</b></div>
+          <div class="gap-bar"><span class="gap-real"></span><span class="gap-ghost"></span></div>
+          <div class="gap-labels">
+            <div class="g"><b>2 250</b>на полке</div>
+            <div class="r"><b>6 000</b>уже отгружены, но числятся — их обещают покупателям второй раз</div>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <h3>Кейс</h3>
+            <p>Интернет-магазин принимает несколько заказов на один остаток. Менеджер может пообещать товар, уже отложенный для другого клиента, или забыть снять резерв после отмены.</p>
+          </div>
+          <div class="card">
+            <h3>Пользователь — менеджер по продажам и его руководитель</h3>
+            <p>Собрать заказ из нескольких позиций, увидеть сумму и наличие, зарезервировать, выдать целиком или частями, отменить остаток — и в любой момент понять, откуда взялся остаток.</p>
+          </div>
+        </div>
+        <div class="foot"><span>Команда Overclocking, студенческая лига</span><a href="https://itfest.overclocking.kz">itfest.overclocking.kz</a></div>
+      </div>
+    </section>
+
+    <!-- 2. Решение и экраны -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>2</b>/7</span></aside>
+      <div class="body">
+        <h1>Одно рабочее место: склад, заказ, выдача, журнал</h1>
+        <div class="sol">
+          <div class="feat">
+            <div><b>Склад</b><span>Доступно = на складе − в резерве. Каждая единица видна: выдано, в резерве, доступно.</span></div>
+            <div><b>Заказ</b><span>Одинаковые SKU склеиваются, сумма и «не хватает» считаются на лету; ошибка ввода подсвечивает поле.</span></div>
+            <div><b>Подтверждение всё или ничего</b><span>При дефиците — таблица «нужно / доступно / не хватает», склад не меняется.</span></div>
+            <div><b>Выдача и отмена</b><span>Частями, с ключом операции E1; отмена освобождает только невыданное.</span></div>
+            <div><b>Два менеджера</b><span>Две вкладки — два сеанса; уведомления о чужих действиях и «товар закончился».</span></div>
+          </div>
+          <div class="collage">
+            <img class="shot main" src="slides/img/stock.png" alt="Склад: на складе, в резерве, доступно и полоса единиц" />
+            <img class="over" src="slides/img/deficit-card.png" alt="Отказ по дефициту: P1 нужно 2, доступно 1, не хватает 1" style="left: 150px; top: 300px; width: 330px" />
+            <img class="over" src="slides/img/notify-pop.png" alt="Уведомления о действиях второго менеджера" style="right: -14px; top: 196px; width: 236px" />
+          </div>
+        </div>
+        <div class="foot"><span>Экраны: склад, новый заказ, заказы, журнал и «Жизнь товара», проверки жюри, арена, эксперимент</span><span>React 19 · Django 5.2 · SQLite</span></div>
+      </div>
+    </section>
+
+    <!-- 3. Защита от двойной продажи -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>3</b>/7</span></aside>
+      <div class="body">
+        <h1>Двойная продажа исключена на уровне базы, а не договорённостью в коде</h1>
+        <div class="guard">
+          <div class="layers">
+            <div class="layer">
+              <i>1</i>
+              <div>
+                <h3>Одна транзакция IMMEDIATE</h3>
+                <p>Заказ проверяется и резервируется целиком в одной транзакции. SQLite сразу берёт блокировку записи: второй менеджер читает остаток только после того, как первый записал резерв.</p>
+              </div>
+            </div>
+            <div class="layer">
+              <i>2</i>
+              <div>
+                <h3>Ключ повтора</h3>
+                <p>У черновика заказа — ключ и хеш состава, у выдачи и отмены — свой ключ (<code>E1</code>). Потерян ответ, F5, двойной клик → тот же заказ, склад не меняется; тот же ключ с другим составом → конфликт.</p>
+              </div>
+            </div>
+            <div class="layer">
+              <i>3</i>
+              <div>
+                <h3>Журнал и сверка</h3>
+                <p>Каждое изменение по каждому SKU с остатками после него. Резерв товара всегда равен сумме резервов активных заказов — это проверяет и сервер, и экран.</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <img class="shot" src="slides/img/arena-c-log.png" alt="Лента гонки в режиме C" />
+            <p class="cap">Арена, режим C, общий сигнал: первый сеанс берёт блокировку и записывает резерв; второй ждёт, читает уже уменьшенный остаток и получает отказ — резерва не остаётся.</p>
+          </div>
+        </div>
+        <div class="foot"><span>Код операций — <code>backend/stock/services.py</code>; транзакция — Django 5.1 <code>transaction_mode = IMMEDIATE</code></span></div>
+      </div>
+    </section>
+
+    <!-- 4. Проверки жюри -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>4</b>/7</span></aside>
+      <div class="body">
+        <h1>Контрольные прогоны жюри — одной кнопкой</h1>
+        <div class="checks">
+          <img class="shot" src="slides/img/checks.png" alt="Проверки жюри: 7 из 7 проверок пройдено" />
+          <div>
+            <div class="stat ok"><b>7 <small>из 7</small></b><span>проверок в интерфейсе: каждая строка таблицы задания — «ожидалось / получилось», перед прогоном — чистый склад</span></div>
+            <div class="stat"><b>23</b><span>автотеста бэкенда за 0,36 с: прогоны кейса один в один и гонка двух сеансов при X→Y, Y→X и общем сигнале</span></div>
+            <div class="stat"><b>27</b><span>тестов фронтенда: склейка SKU, недостача по строкам, сам прогонщик проверок честно ловит несовпадение</span></div>
+          </div>
+        </div>
+        <div class="foot"><span>Сайт → «Испытания» → «Проверки жюри» → «Прогнать всё»</span><span><code>cd backend &amp;&amp; python -m pytest</code></span></div>
+      </div>
+    </section>
+
+    <!-- 5. Эксперимент -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>5</b>/7</span></aside>
+      <div class="body">
+        <h1>Эксперимент: только целостная запись выдерживает два сеанса и повторы</h1>
+        <img class="shot exp-cards" src="slides/img/experiment-cards.png" alt="Корректных прогонов: A 0 из 12, B 6 из 12, C 12 из 12" />
+        <div class="exp-low">
+          <div class="modes">
+            <p><b>A</b>проверка по физическому остатку — пропускает заказ на товар, уже отложенный другому</p>
+            <p><b>B</b>проверка доступного, но чтение и запись раздельно — оба сеанса видят один остаток</p>
+            <p><b>C</b>целостная запись + ключи повтора — так работает приложение</p>
+            <p class="muted">4 сценария × 3 расписания = 12 прогонов на режим, перед каждым — исходный склад. Эталон перебирает все допустимые последовательные порядки команд.</p>
+          </div>
+          <div>
+            <div class="lane" role="img" aria-label="Сбой режима B: оба сеанса прочитали N1 = 5 и оба записали резерв">
+              <div class="lane-h"><span>X · 4 × N1 + 1 × P1</span><span>Y · 3 × N1 + 1 × F1</span></div>
+              <div class="lane-row"><span class="ev read">прочитал N1 = 5</span><span></span></div>
+              <div class="lane-row"><span></span><span class="ev read">прочитал N1 = 5</span></div>
+              <div class="lane-row"><span></span><span class="ev write">записал резерв N1 +3 → 3</span></div>
+              <div class="lane-row"><span class="ev write">записал резерв N1 +4 → 7</span><span></span></div>
+              <div class="lane-total">Сбой B (S1, общий сигнал): в резерве 7 при остатке 5 — обещано на 2 блокнота больше</div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span>Таблица и перезапуск: <code>backend/experiment/results.md</code>, <code>python manage.py experiment</code>; на сайте — «Эксперимент A/B/C» и «Арена»</span></div>
+      </div>
+    </section>
+
+    <!-- 6. Работа с ИИ -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>6</b>/7</span></aside>
+      <div class="body">
+        <h1>ИИ ускорял работу, а проверки ловили его ошибки</h1>
+        <div class="ai">
+          <div class="ai-head"><span>Что было</span><span>Как нашли</span><span>Что сделали</span></div>
+          <div class="ai-row">
+            <h3>Блокировка через <code>select_for_update</code></h3>
+            <p>В SQLite она ничего не блокирует — два сеанса могли зарезервировать один остаток</p>
+            <p>Вся операция — транзакция IMMEDIATE. <b>Тест гонки: при X→Y, Y→X и общем сигнале всегда ровно один заказ</b></p>
+          </div>
+          <div class="ai-row">
+            <h3>Номер заказа = наибольший id + 1</h3>
+            <p>Прогон через интерфейс: после «Чистого склада» шло З-0001, а следом З-0006</p>
+            <p>Номер по порядку, счётчики после сброса с единицы. <b>Добавлен тест на нумерацию</b></p>
+          </div>
+          <div class="ai-row">
+            <h3>Лента уведомлений по последнему id</h3>
+            <p>После сброса id журнала начинались заново — лента молчала. Первую правку опроверг журнал запросов сервера</p>
+            <p>Курсор сверяет id и время последнего события. <b>Сброс из другого браузера → «Склад очищен» через 1 с</b></p>
+          </div>
+        </div>
+        <div class="how">
+          <div><b>Две сессии Claude Code</b><span>бэкенд и интерфейс писали параллельно по общему контракту <code>docs/API.md</code> и сообщали друг другу о найденных ошибках</span></div>
+          <div><b>Решения — за капитаном</b><span>задачи, выбор кейса, вид МУИТ и каркас интерфейса — решения команды; ИИ предлагал и делал</span></div>
+          <div><b>Проверка — числами</b><span>каждая запись журнала: вход, ожидаемый и фактический итог, а не «работает»</span></div>
+        </div>
+        <div class="foot"><span>Журнал ИИ: <code>docs/AI_LOG.md</code>, <code>docs/AI_LOG_frontend.md</code> — запрос, ответ ИИ, решение команды и проверка с фактическими числами</span></div>
+      </div>
+    </section>
+
+    <!-- 7. Ограничения и что дальше -->
+    <section class="slide">
+      <aside class="rail"><span class="logo">Р+</span><span class="num"><b>7</b>/7</span></aside>
+      <div class="body">
+        <h1>Ограничения и что дальше</h1>
+        <div class="next">
+          <div class="card">
+            <h3>Сейчас</h3>
+            <ul>
+              <li>Одна база SQLite: для нескольких серверов нужен PostgreSQL — код операций не меняется</li>
+              <li>Нет входа и ролей: менеджер выбирается во вкладке</li>
+              <li>Один склад и одна цена на товар</li>
+              <li>Эксперимент — на малых сценариях: 2 сеанса, до 3 команд, эталон перебором</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Дальше</h3>
+            <ul class="go">
+              <li>PostgreSQL: блокировка строк или уровень SERIALIZABLE</li>
+              <li>Вход, роли менеджера и руководителя</li>
+              <li>Несколько складов и перемещения между ними</li>
+              <li>Резерв со сроком: забытый резерв снимается сам</li>
+            </ul>
+          </div>
+        </div>
+        <div class="demo">
+          <b>itfest.overclocking.kz</b>
+          <span>Демо открыто: две вкладки — два менеджера; «Испытания» → «Проверки жюри» → «Прогнать всё»</span>
+        </div>
+        <div class="foot"><span>Инструкция запуска — README.md; описание — docs/DESCRIPTION.md</span><span>Команда Overclocking</span></div>
+      </div>
+    </section>
+  </body>
+</html>
