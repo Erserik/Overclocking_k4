@@ -11,6 +11,7 @@ import { KeyText, ManagerTag, PageHeader, StatusChip } from "@/components/app/bi
 import ConfirmDialog from "@/components/shared/ConfirmDialog"
 import EmptyState from "@/components/shared/EmptyState"
 import HeaderStat from "@/components/shared/HeaderStat"
+import SearchInput from "@/components/shared/SearchInput"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -478,17 +479,23 @@ export function OrdersPage() {
   const filter = (FILTERS.find((f) => f.key === params.get("show"))?.key ?? "all") as FilterKey
   const focus = Number(params.get("focus") ?? "") || null
 
+  const [query, setQuery] = useState("")
   const [cancelFor, setCancelFor] = useState<Order | null>(null)
   const [issueFor, setIssueFor] = useState<{ order: Order; opId: string; lines?: LineInput[] } | null>(null)
 
   const all = orders.data ?? []
-  const list = useMemo(
-    () =>
-      all.filter((o) =>
-        filter === "all" ? true : filter === "active" ? ACTIVE.has(o.status) : filter === "issued" ? o.status === "issued" : o.status === "cancelled",
-      ),
-    [all, filter],
-  )
+  const list = useMemo(() => {
+    // Поиск: номер (З-0001, 3-0001 или 1), менеджер, товар
+    const words = query.toLowerCase().replace(/ё/g, "е").replace(/3-/g, "з-").split(/\s+/).filter(Boolean)
+    return all.filter((o) => {
+      const byStatus =
+        filter === "all" ? true : filter === "active" ? ACTIVE.has(o.status) : filter === "issued" ? o.status === "issued" : o.status === "cancelled"
+      if (!byStatus) return false
+      if (!words.length) return true
+      const hay = [o.number, String(o.id), o.session, o.status_label, ...o.lines.flatMap((l) => [l.sku, l.name])].join(" ").toLowerCase().replace(/ё/g, "е")
+      return words.every((w) => hay.includes(w))
+    })
+  }, [all, filter, query])
   const counts = useMemo(
     () => ({
       all: all.length,
@@ -523,6 +530,8 @@ export function OrdersPage() {
         }
       />
 
+      <div className="flex flex-wrap items-center gap-3">
+      <SearchInput value={query} onChange={setQuery} placeholder="Номер заказа, менеджер или товар" size="sm" className="max-w-xs" />
       <div role="tablist" aria-label="Какие заказы показать" className="flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
           <button
@@ -540,6 +549,7 @@ export function OrdersPage() {
           </button>
         ))}
       </div>
+      </div>
 
       {orders.isPending ? (
         <div className="space-y-3">
@@ -551,8 +561,8 @@ export function OrdersPage() {
         <div className="rounded-xl border border-border bg-card shadow-sm">
           <EmptyState
             icon={ClipboardList}
-            title={all.length === 0 ? "Заказов пока нет" : "В этом разделе заказов нет"}
-            hint={all.length === 0 ? "Подтвердите первый — он появится здесь со статусом «В резерве»." : "Выберите другой фильтр выше."}
+            title={all.length === 0 ? "Заказов пока нет" : query ? "Ничего не нашлось" : "В этом разделе заказов нет"}
+            hint={all.length === 0 ? "Подтвердите первый — он появится здесь со статусом «В резерве»." : query ? "Проверьте номер или очистите поиск." : "Выберите другой фильтр выше."}
           >
             {all.length === 0 && (
               <Button asChild size="sm">

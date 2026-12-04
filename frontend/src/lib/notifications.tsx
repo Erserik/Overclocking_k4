@@ -199,7 +199,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
                 id: `out${x.id}`,
                 kind: "out",
                 title: `${x.sku} закончился — доступно 0`,
-                message: `На складе ${units(x.on_hand_after)}, всё в резерве. Новые заказы на ${x.sku} получат отказ.`,
+                message:
+                  x.on_hand_after > 0
+                    ? `На складе ${units(x.on_hand_after)}, все в резерве. Новые заказы на ${x.sku} получат отказ.`
+                    : `На складе не осталось ни одной штуки. Новые заказы на ${x.sku} получат отказ.`,
                 at: x.at,
                 read: false,
                 link: href("journal", { tab: "life", sku: x.sku }),

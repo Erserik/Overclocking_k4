@@ -37,6 +37,7 @@ function RowEditor({
   products,
   locked,
   confirmed,
+  pending,
   skuError,
   qtyError,
   onChange,
@@ -48,6 +49,8 @@ function RowEditor({
   products: Product[]
   locked: boolean
   confirmed: boolean
+  /** Ответ на подтверждение не получен: остатки могли уже учесть резерв этого же заказа. */
+  pending: boolean
   skuError?: string
   qtyError?: string
   onChange: (next: DraftRow) => void
@@ -110,7 +113,12 @@ function RowEditor({
             </p>
           )}
           {confirmed && view.qty != null && <p className="font-medium text-success-ink">зарезервировано</p>}
-          {!confirmed && view.product && view.qty != null && (
+          {pending && view.qty != null && (
+            <p className="text-muted-foreground">
+              ответа нет — остатки могли уже учесть этот заказ (доступно <span className="num font-semibold text-foreground">{int(view.available)}</span>)
+            </p>
+          )}
+          {!confirmed && !pending && view.product && view.qty != null && (
             <p className="text-muted-foreground">
               доступно <span className="num font-semibold text-foreground">{int(view.available)}</span>
               {" · "}
@@ -494,6 +502,7 @@ export function NewOrderPage() {
                   products={list}
                   locked={locked}
                   confirmed={draft.phase === "done"}
+                  pending={draft.phase === "unknown"}
                   skuError={fieldError(`lines.${i}.sku`) ?? draft.serverFields[`lines.${i}`]}
                   qtyError={fieldError(`lines.${i}.qty`) ?? (showErrors || draft.rows[i].qty.trim() !== "" ? analysis.rows[i].error ?? undefined : undefined)}
                   onChange={(next) => updateRow(i, next)}
@@ -517,7 +526,7 @@ export function NewOrderPage() {
                     <span className="min-w-0">
                       <span className="font-semibold">{m.sku}</span> × {int(m.qty)}
                       {m.rows.length > 1 && <span className="text-xs text-muted-foreground"> · склеено из {m.rows.length} строк</span>}
-                      {m.short > 0 && draft.phase !== "done" && <span className="block text-xs font-medium text-destructive">не хватает {int(m.short)} из {int(m.qty)}</span>}
+                      {m.short > 0 && draft.phase === "editing" && <span className="block text-xs font-medium text-destructive">не хватает {int(m.short)} из {int(m.qty)}</span>}
                     </span>
                     <span className="num shrink-0">{money(m.price * m.qty)}</span>
                   </li>

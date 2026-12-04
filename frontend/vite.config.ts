@@ -18,6 +18,10 @@ export default defineConfig({
     strictPort: true,
     proxy: { "/api": { target: apiTarget, changeOrigin: true } },
   },
+  build: {
+    // одна страница без ленивой загрузки: ~185 кБ gzip — для рабочего места это нормально
+    chunkSizeWarningLimit: 800,
+  },
   preview: {
     proxy: { "/api": { target: apiTarget, changeOrigin: true } },
   },

@@ -1,9 +1,11 @@
 // Журнал операций и «Жизнь товара»: каждое изменение остатка и резерва с ключом, менеджером и итогом после.
 
-import { CircleAlert, Download, ShieldCheck } from "lucide-react"
-import { useMemo } from "react"
+import { CircleAlert, Download, ScrollText, ShieldCheck } from "lucide-react"
+import { useMemo, useState } from "react"
 
 import { KeyText, ManagerTag, PageHeader, Section } from "@/components/app/bits"
+import EmptyState from "@/components/shared/EmptyState"
+import TablePagination from "@/components/shared/TablePagination"
 import { UnitBar, UnitLegend } from "@/components/app/UnitBar"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -55,6 +57,8 @@ function After({ e }: { e: JournalEntry }) {
   )
 }
 
+const PAGE = 50
+
 // ── Все операции ──────────────────────────────────────────────────────────────────────────────────
 
 function Operations({ sku, order }: { sku: string; order: string }) {
@@ -62,6 +66,11 @@ function Operations({ sku, order }: { sku: string; order: string }) {
   const orders = useOrders()
   const journal = useJournal({ sku, order })
   const rows = journal.data ?? []
+  const [pageState, setPage] = useState({ page: 1, key: "" })
+  const key = `${sku}|${order}`
+  const page = pageState.key === key ? pageState.page : 1
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE))
+  const shown = rows.slice((Math.min(page, totalPages) - 1) * PAGE, Math.min(page, totalPages) * PAGE)
 
   const setFilter = (next: { sku?: string; order?: string }) =>
     replaceParams("journal", { sku: next.sku ?? sku, order: next.order ?? order })
@@ -121,7 +130,7 @@ function Operations({ sku, order }: { sku: string; order: string }) {
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Операций с такими условиями нет.</p>
+          <EmptyState icon={ScrollText} title="Операций нет" hint={sku || order ? "С такими условиями ничего не нашлось — сбросьте фильтр." : "Журнал пуст: подтвердите заказ или очистите склад."} />
         ) : (
           <>
             <div className="hidden overflow-x-auto xl:block">
@@ -141,7 +150,7 @@ function Operations({ sku, order }: { sku: string; order: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((e) => (
+                  {shown.map((e) => (
                     <tr key={e.id} className="border-b last:border-0 hover:bg-muted/40">
                       <td className="num py-2 pr-2 pl-4 whitespace-nowrap text-muted-foreground">{time(e.at)}</td>
                       <td className="px-2">
@@ -172,7 +181,7 @@ function Operations({ sku, order }: { sku: string; order: string }) {
             </div>
 
             <ul className="divide-y xl:hidden">
-              {rows.map((e) => (
+              {shown.map((e) => (
                 <li key={e.id} className="space-y-1.5 px-4 py-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -205,6 +214,15 @@ function Operations({ sku, order }: { sku: string; order: string }) {
                 </li>
               ))}
             </ul>
+            <div className="border-t">
+              <TablePagination
+                page={Math.min(page, totalPages)}
+                totalPages={totalPages}
+                totalItems={rows.length}
+                pageSize={PAGE}
+                onPageChange={(p) => setPage({ page: p, key })}
+              />
+            </div>
           </>
         )}
       </Section>
