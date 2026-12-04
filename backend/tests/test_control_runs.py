@@ -117,3 +117,12 @@ def test_journal_after_returns_new_events_in_order():
     assert [(e['op'], e['sku'], e['session']) for e in new] == [('reserve', 'N1', 'Менеджер 2'),
                                                                ('reserve', 'P1', 'Менеджер 2')]
     assert services.journal(after=new[-1]['id']) == []
+
+
+def test_numbers_restart_after_reset():
+    services.confirm([{'sku': 'N1', 'qty': 1}], 'a')
+    services.confirm([{'sku': 'N1', 'qty': 1}], 'b')
+    services.reset()
+    _, first = services.confirm([{'sku': 'N1', 'qty': 1}], 'c')
+    _, second = services.confirm([{'sku': 'P1', 'qty': 1}], 'd')
+    assert (first['number'], second['number']) == ('З-0001', 'З-0002')

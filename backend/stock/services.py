@@ -18,8 +18,7 @@ import hashlib
 import json
 
 from django.conf import settings
-from django.db import transaction
-from django.db.models import Max
+from django.db import connection, transaction
 
 from .models import Movement, Operation, Order, OrderLine, Product
 
@@ -93,8 +92,9 @@ def _move(product, op, order=None, op_key='', session='', d_on=0, d_res=0, note=
 
 
 def next_number():
-    last = Order.objects.aggregate(m=Max('id'))['m'] or 0
-    return f'З-{last + 1:04d}'
+    """Номер по порядку. Не от наибольшего id: SQLite не обнуляет id после «Чистого склада», и после сброса
+    шло З-0001, а следом З-0006 (нашёл фронт при прогоне). Заказы по одному не удаляются — счёт сходится."""
+    return f'З-{Order.objects.count() + 1:04d}'
 
 
 # ── Подтверждение ────────────────────────────────────────────────────────────────────────────────────────────
@@ -261,6 +261,11 @@ def reset():
         OrderLine.objects.all().delete()
         Order.objects.all().delete()
         Product.objects.exclude(sku__in=[r['sku'] for r in rows]).delete()
+        if connection.vendor == 'sqlite':
+            # id заказов и журнала тоже с единицы — на защите «заказ 1» после сброса, а не «заказ 37».
+            tables = [m._meta.db_table for m in (Movement, Operation, OrderLine, Order)]
+            with connection.cursor() as cur:
+                cur.execute(f"DELETE FROM sqlite_sequence WHERE name IN ({','.join(['%s'] * len(tables))})", tables)
         for i, r in enumerate(rows):
             p, _ = Product.objects.update_or_create(
                 sku=r['sku'], defaults={'name': r['name'], 'price': r['price'], 'on_hand': r['on_hand'],
