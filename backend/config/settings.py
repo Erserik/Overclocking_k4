@@ -1,0 +1,62 @@
+"""Настройки «Резерв+». Учебный прототип: SQLite, без авторизации, всё локально."""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = os.environ.get('RESERVE_SECRET', 'dev-only-not-a-secret')
+DEBUG = os.environ.get('RESERVE_DEBUG', '1') == '1'
+ALLOWED_HOSTS = ['*']
+
+INSTALLED_APPS = [
+    'django.contrib.contenttypes',
+    'django.contrib.auth',
+    'corsheaders',
+    'rest_framework',
+    'stock',
+]
+
+MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
+]
+
+ROOT_URLCONF = 'config.urls'
+WSGI_APPLICATION = 'config.wsgi.application'
+
+# ⚠️ ЗАЩИТА ОТ ДВОЙНОЙ ПРОДАЖИ НА УРОВНЕ БАЗЫ. У SQLite обычная транзакция начинается «отложенно»: два менеджера
+# могут прочитать один остаток и только потом пытаться записать. `transaction_mode=IMMEDIATE` (Django ≥ 5.1)
+# занимает запись в начале каждой `transaction.atomic()` — подтверждения заказов выстраиваются в очередь, второе
+# видит уже записанный резерв первого. `timeout` — сколько ждать очереди, WAL — чтение не блокирует запись.
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': os.environ.get('RESERVE_DB', str(BASE_DIR / 'db.sqlite3')),
+        'OPTIONS': {
+            'transaction_mode': 'IMMEDIATE',
+            'timeout': 30,
+            'init_command': 'PRAGMA journal_mode=WAL;',
+        },
+        # Тесты гоняют два потока одновременно — нужна настоящая база-файл, а не общая память.
+        'TEST': {'NAME': str(BASE_DIR / 'test_db.sqlite3')},
+    }
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+LANGUAGE_CODE = 'ru'
+TIME_ZONE = 'Asia/Almaty'
+USE_I18N = True
+USE_TZ = True
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
+    'UNAUTHENTICATED_USER': None,
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+}
+
+CORS_ALLOWED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173']
+
+# Где лежат стартовый склад и результаты эксперимента.
+SEED_FILE = BASE_DIR / 'data' / 'seed.json'
+EXPERIMENT_DIR = BASE_DIR / 'experiment'

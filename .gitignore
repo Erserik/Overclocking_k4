@@ -16,3 +16,6 @@ frontend/dist/
 # Секреты
 .env
 .env.*
+
+# Логи dev-серверов
+*.log

@@ -7,4 +7,18 @@ Co-Pilot 2026, студенческая лига, кейс BusinessTech «Рез
 - `frontend/` — React + Vite + Tailwind: склад, заказ, журнал, «Арена двух менеджеров».
 - `docs/` — кейс, контракт API (`docs/API.md`), журнал ИИ.
 
-Инструкция запуска — будет здесь к чекпоинту 03.
+## Запуск бэкенда
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
+cd backend
+../.venv/bin/python manage.py migrate
+../.venv/bin/python manage.py shell -c "from stock import services; services.reset()"   # учебный склад N1/P1/F1
+../.venv/bin/python manage.py runserver 127.0.0.1:8010
+```
+
+- Тесты (контрольные прогоны жюри, гонка двух сеансов, эксперимент): `cd backend && ../.venv/bin/python -m pytest`
+- Эксперимент A/B/C (12 прогонов на режим, отдельная база): `../.venv/bin/python manage.py experiment` →
+  `backend/experiment/results.md`, `results.csv`, `results.json`.
+- Стартовый склад — `backend/data/seed.json`: правьте количества и цены, затем `POST /api/reset/`.
+

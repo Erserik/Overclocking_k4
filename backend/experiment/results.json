@@ -1,0 +1,897 @@
+{
+ "summary": [
+  {
+   "mode": "A",
+   "correct": 0,
+   "runs": 12,
+   "max_deficit": 2,
+   "duplicates": 6,
+   "time_ms": 51.8
+  },
+  {
+   "mode": "B",
+   "correct": 6,
+   "runs": 12,
+   "max_deficit": 2,
+   "duplicates": 4,
+   "time_ms": 38.9
+  },
+  {
+   "mode": "C",
+   "correct": 12,
+   "runs": 12,
+   "max_deficit": 0,
+   "duplicates": 0,
+   "time_ms": 34.7
+  }
+ ],
+ "rows": [
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "A",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/7/-2 · P1 3/1/2 | reserved: F1 1/0, N1 3/0; reserved: N1 4/0, P1 1/0",
+   "correct": false,
+   "deficit": 2,
+   "duplicates": 0,
+   "time_ms": 5.9,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "A",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/7/-2 · P1 3/1/2 | reserved: F1 1/0, N1 3/0; reserved: N1 4/0, P1 1/0",
+   "correct": false,
+   "deficit": 2,
+   "duplicates": 0,
+   "time_ms": 3.6,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "A",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/7/-2 · P1 3/1/2 | reserved: F1 1/0, N1 3/0; reserved: N1 4/0, P1 1/0",
+   "correct": false,
+   "deficit": 2,
+   "duplicates": 0,
+   "time_ms": 4.3,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "A",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/2/3 · P1 3/4/-1 | reserved: F1 1/0, P1 2/0; reserved: N1 2/0, P1 2/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 0,
+   "time_ms": 5.1,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "A",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/2/3 · P1 3/4/-1 | reserved: F1 1/0, P1 2/0; reserved: N1 2/0, P1 2/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 0,
+   "time_ms": 3.5,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "A",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/2/3 · P1 3/4/-1 | reserved: F1 1/0, P1 2/0; reserved: N1 2/0, P1 2/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 0,
+   "time_ms": 3.5,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "A",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/6/-1 · P1 3/2/1 | reserved: N1 3/0, P1 1/0; reserved: N1 3/0, P1 1/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 1,
+   "time_ms": 3.8,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "A",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/6/-1 · P1 3/2/1 | reserved: N1 3/0, P1 1/0; reserved: N1 3/0, P1 1/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 1,
+   "time_ms": 3.9,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "A",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/6/-1 · P1 3/2/1 | reserved: N1 3/0, P1 1/0; reserved: N1 3/0, P1 1/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 1,
+   "time_ms": 3.5,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "A",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/0/3 · P1 1/0/1 | cancelled: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 4.8,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "A",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/-1/4 · P1 1/-1/2 | partially_issued: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 5.1,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "A",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/0/3 · P1 1/0/1 | cancelled: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 4.8,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "B",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.1,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:409"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "B",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.3,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "B",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/7/-2 · P1 3/1/2 | reserved: F1 1/0, N1 3/0; reserved: N1 4/0, P1 1/0",
+   "correct": false,
+   "deficit": 2,
+   "duplicates": 0,
+   "time_ms": 3.5,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "B",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.2,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:409"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "B",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.0,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "B",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/2/3 · P1 3/4/-1 | reserved: F1 1/0, P1 2/0; reserved: N1 2/0, P1 2/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 0,
+   "time_ms": 3.4,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "B",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.1,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:409"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "B",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.1,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "B",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/6/-1 · P1 3/2/1 | reserved: N1 3/0, P1 1/0; reserved: N1 3/0, P1 1/0",
+   "correct": false,
+   "deficit": 1,
+   "duplicates": 1,
+   "time_ms": 3.6,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "B",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/0/3 · P1 1/0/1 | cancelled: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 4.8,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "B",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/-1/4 · P1 1/-1/2 | partially_issued: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 5.0,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "B",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 3/0/3 · P1 1/0/1 | cancelled: N1 3/2, P1 2/2",
+   "correct": false,
+   "deficit": 0,
+   "duplicates": 1,
+   "time_ms": 5.8,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "C",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.6,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:409"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "C",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.3,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S1",
+   "scenario_name": "Конкурирующие заказы на один SKU",
+   "mode": "C",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "actual": "F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.4,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "C",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.4,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:409"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "C",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.4,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S2",
+   "scenario_name": "Составной заказ с дефицитом последней строки",
+   "mode": "C",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/2/3 · P1 3/2/1 | reserved: N1 2/0, P1 2/0 или F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "actual": "F1 2/1/1 · N1 5/0/5 · P1 3/2/1 | reserved: F1 1/0, P1 2/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.5,
+   "responses": {
+    "X": [
+     "confirm:409"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "C",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.3,
+   "responses": {
+    "X": [
+     "confirm:201"
+    ],
+    "Y": [
+     "confirm:200 replay"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "C",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.3,
+   "responses": {
+    "X": [
+     "confirm:200 replay"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S3",
+   "scenario_name": "Повтор после потери ответа",
+   "mode": "C",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "actual": "F1 2/0/2 · N1 5/3/2 · P1 3/1/2 | reserved: N1 3/0, P1 1/0",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 2.5,
+   "responses": {
+    "X": [
+     "confirm:200 replay"
+    ],
+    "Y": [
+     "confirm:201"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "C",
+   "order": "xy",
+   "order_label": "X перед Y",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 4.0,
+   "responses": {
+    "X": [
+     "issue:200"
+    ],
+    "Y": [
+     "issue:200 replay",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "C",
+   "order": "yx",
+   "order_label": "Y перед X",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 3.7,
+   "responses": {
+    "X": [
+     "issue:200 replay"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  },
+  {
+   "scenario": "S4",
+   "scenario_name": "Частичная выдача с последующей отменой остатка",
+   "mode": "C",
+   "order": "together",
+   "order_label": "общий сигнал",
+   "expected": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "actual": "F1 2/0/2 · N1 4/0/4 · P1 2/0/2 | cancelled: N1 3/1, P1 2/1",
+   "correct": true,
+   "deficit": 0,
+   "duplicates": 0,
+   "time_ms": 5.3,
+   "responses": {
+    "X": [
+     "issue:200 replay"
+    ],
+    "Y": [
+     "issue:200",
+     "cancel:200"
+    ]
+   }
+  }
+ ],
+ "failure_B": {
+  "scenario": "S1",
+  "order": "together",
+  "expected": "F1 2/0/2 · N1 5/4/1 · P1 3/1/2 | reserved: N1 4/0, P1 1/0 или F1 2/1/1 · N1 5/3/2 · P1 3/0/3 | reserved: F1 1/0, N1 3/0",
+  "actual": "F1 2/1/1 · N1 5/7/-2 · P1 3/1/2 | reserved: F1 1/0, N1 3/0; reserved: N1 4/0, P1 1/0",
+  "log": [
+   {
+    "t_ms": 0.1,
+    "session": "Y",
+    "event": "start"
+   },
+   {
+    "t_ms": 0.1,
+    "session": "X",
+    "event": "start"
+   },
+   {
+    "t_ms": 0.9,
+    "session": "X",
+    "event": "read",
+    "sku": "N1",
+    "value": 5
+   },
+   {
+    "t_ms": 0.9,
+    "session": "X",
+    "event": "read",
+    "sku": "P1",
+    "value": 3
+   },
+   {
+    "t_ms": 0.9,
+    "session": "X",
+    "event": "pause",
+    "detail": "ждёт, пока второй сеанс тоже прочитает остаток"
+   },
+   {
+    "t_ms": 0.9,
+    "session": "Y",
+    "event": "read",
+    "sku": "N1",
+    "value": 5
+   },
+   {
+    "t_ms": 0.9,
+    "session": "Y",
+    "event": "read",
+    "sku": "F1",
+    "value": 2
+   },
+   {
+    "t_ms": 0.9,
+    "session": "Y",
+    "event": "pause",
+    "detail": "ждёт, пока второй сеанс тоже прочитает остаток"
+   },
+   {
+    "t_ms": 1.4,
+    "session": "Y",
+    "event": "write",
+    "sku": "N1",
+    "value": 3,
+    "detail": "резерв +3"
+   },
+   {
+    "t_ms": 1.7,
+    "session": "Y",
+    "event": "write",
+    "sku": "F1",
+    "value": 1,
+    "detail": "резерв +1"
+   },
+   {
+    "t_ms": 1.7,
+    "session": "Y",
+    "event": "commit",
+    "order": "З-0001"
+   },
+   {
+    "t_ms": 2.7,
+    "session": "X",
+    "event": "write",
+    "sku": "N1",
+    "value": 7,
+    "detail": "резерв +4"
+   },
+   {
+    "t_ms": 3.0,
+    "session": "X",
+    "event": "write",
+    "sku": "P1",
+    "value": 1,
+    "detail": "резерв +1"
+   },
+   {
+    "t_ms": 3.0,
+    "session": "X",
+    "event": "commit",
+    "order": "З-0025"
+   }
+  ]
+ }
+}
