@@ -3,7 +3,7 @@
 
 import { useMemo, useSyncExternalStore } from "react"
 
-export const ROUTES = ["stock", "order", "orders", "journal", "arena", "experiment"] as const
+export const ROUTES = ["stock", "order", "orders", "journal", "checks", "arena", "experiment"] as const
 export type Route = (typeof ROUTES)[number]
 
 function subscribe(cb: () => void) {

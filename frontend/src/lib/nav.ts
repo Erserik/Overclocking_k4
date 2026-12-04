@@ -1,4 +1,4 @@
-import { ClipboardList, FilePlus2, FlaskConical, History, Swords, Warehouse, Briefcase, Trophy, type LucideIcon } from "lucide-react"
+import { ClipboardList, FilePlus2, FlaskConical, History, ListChecks, Swords, Warehouse, Briefcase, Trophy, type LucideIcon } from "lucide-react"
 
 import type { Route } from "./router"
 
@@ -20,6 +20,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Испытания",
     icon: Trophy,
     items: [
+      { route: "checks", label: "Проверки жюри", short: "Жюри", icon: ListChecks, hint: "контрольные прогоны из задания" },
       { route: "arena", label: "Арена менеджеров", short: "Арена", icon: Swords, hint: "два менеджера, последний товар" },
       { route: "experiment", label: "Эксперимент A/B/C", short: "A/B/C", icon: FlaskConical, hint: "12 прогонов на режим" },
     ],

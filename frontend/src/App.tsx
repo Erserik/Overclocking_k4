@@ -8,6 +8,7 @@ import { useRoute } from "@/lib/router"
 import { writeStored } from "@/lib/storage"
 import { onAnnounce, onReset } from "@/lib/sync"
 import { ArenaPage } from "@/pages/ArenaPage"
+import { ChecksPage } from "@/pages/ChecksPage"
 import { ExperimentPage } from "@/pages/ExperimentPage"
 import { JournalPage } from "@/pages/JournalPage"
 import { NewOrderPage } from "@/pages/NewOrderPage"
@@ -44,6 +45,7 @@ export default function App() {
       {route === "order" && <NewOrderPage />}
       {route === "orders" && <OrdersPage />}
       {route === "journal" && <JournalPage />}
+      {route === "checks" && <ChecksPage />}
       {route === "arena" && <ArenaPage />}
       {route === "experiment" && <ExperimentPage />}
     </AppLayout>
