@@ -1,0 +1,5 @@
+# Эталон и его тесты: только pytest.
+pytest>=8
+# Прогон через бэкенд дополнительно требует его зависимостей:
+#   в репозитории команды:  pip install -r ../backend/requirements.txt
+#   рядом с клоном:         pip install -r requirements-dev.txt -r ../Overclocking_k4/backend/requirements.txt

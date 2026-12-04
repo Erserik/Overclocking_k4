@@ -1,0 +1,792 @@
+{
+  "source_document": "task.pdf (экспорт task.docx через LibreOffice), кейс BusinessTech «Резервирование товара для заказов»",
+  "legend": {
+    "expect_doc": "значения, прямо указанные в документе (с цитатой)",
+    "expect_derived": "арифметические следствия чисел документа: доступно = на складе − активный резерв; «остатки прежние» = исходные значения",
+    "expect_policy": "поведение по согласованным решениям, которых нет в документе; согласовано с бэкендом Overclocking_k4 (services.py), где документ молчит"
+  },
+  "initial": {
+    "N1": {
+      "name": "Блокнот",
+      "stock": 5,
+      "price": 1200
+    },
+    "P1": {
+      "name": "Набор ручек",
+      "stock": 3,
+      "price": 800
+    },
+    "F1": {
+      "name": "Папка",
+      "stock": 2,
+      "price": 600
+    }
+  },
+  "scenarios": [
+    {
+      "id": "p16-rows-1-3",
+      "source": "стр. 16, «Контрольные прогоны», строки 1–3 (строка 4 начинается «из чистого склада», значит строки 1–3 идут одной цепочкой)",
+      "steps": [
+        {
+          "action": "confirm",
+          "alias": "X",
+          "request_key": "kX",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 3
+            },
+            {
+              "sku": "P1",
+              "qty": 2
+            }
+          ],
+          "quote": "Заказ X: 3 × N1 и 2 × P1. → Сумма 5 200 тг. После подтверждения доступно 2 × N1 и 1 × P1. Физический остаток прежний.",
+          "expect_doc": {
+            "ok": true,
+            "total": 5200,
+            "available": {
+              "N1": 2,
+              "P1": 1
+            },
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "reserved": {
+              "N1": 3,
+              "P1": 2,
+              "F1": 0
+            },
+            "available": {
+              "F1": 2
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "Y_try1",
+          "request_key": "kY1",
+          "lines": [
+            {
+              "sku": "F1",
+              "qty": 1
+            },
+            {
+              "sku": "P1",
+              "qty": 2
+            }
+          ],
+          "quote": "Заказ Y: 1 × F1 и 2 × P1 при активном X. → Не хватает 1 × P1. У F1 по-прежнему доступны обе единицы.",
+          "expect_doc": {
+            "ok": false,
+            "error": "insufficient",
+            "shortages": [
+              {
+                "sku": "P1",
+                "deficit": 1
+              }
+            ],
+            "available": {
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 3,
+              "P1": 2,
+              "F1": 0
+            },
+            "available": {
+              "N1": 2,
+              "P1": 1
+            }
+          }
+        },
+        {
+          "action": "cancel",
+          "order": "X",
+          "operation_id": "cX",
+          "quote": "Отмените X … → После отмены X доступны исходные количества.",
+          "expect_doc": {
+            "ok": true,
+            "available": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 0,
+              "P1": 0,
+              "F1": 0
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "Y",
+          "request_key": "kY2",
+          "lines": [
+            {
+              "sku": "F1",
+              "qty": 1
+            },
+            {
+              "sku": "P1",
+              "qty": 2
+            }
+          ],
+          "quote": "… подтвердите Y … (в документе нет чисел для этого промежуточного шага)",
+          "note": "Новый ключ kY2: что делать при повторе ключа после отказа, документ не говорит.",
+          "expect_doc": {
+            "ok": true
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 0,
+              "P1": 2,
+              "F1": 1
+            },
+            "available": {
+              "N1": 5,
+              "P1": 1,
+              "F1": 1
+            }
+          }
+        },
+        {
+          "action": "issue",
+          "order": "Y",
+          "operation_id": "iY",
+          "quote": "… выдайте Y … → После выдачи Y на складе N1=5, P1=1, F1=1. Резервы нулевые.",
+          "expect_doc": {
+            "ok": true,
+            "stock": {
+              "N1": 5,
+              "P1": 1,
+              "F1": 1
+            },
+            "reserved": {
+              "N1": 0,
+              "P1": 0,
+              "F1": 0
+            }
+          },
+          "expect_derived": {
+            "available": {
+              "N1": 5,
+              "P1": 1,
+              "F1": 1
+            }
+          },
+          "expect_policy": {
+            "order_status": {
+              "Y": "issued"
+            }
+          }
+        },
+        {
+          "action": "issue",
+          "order": "Y",
+          "operation_id": "iY",
+          "quote": "… выдайте Y дважды. → второе нажатие ничего не списывает.",
+          "note": "Второе нажатие = тот же operation_id (решение команды).",
+          "expect_doc": {
+            "stock": {
+              "N1": 5,
+              "P1": 1,
+              "F1": 1
+            },
+            "reserved": {
+              "N1": 0,
+              "P1": 0,
+              "F1": 0
+            }
+          },
+          "expect_policy": {
+            "ok": true,
+            "replayed": true,
+            "order_journal": {
+              "Y": [
+                [
+                  "reserve",
+                  "F1",
+                  0,
+                  1
+                ],
+                [
+                  "reserve",
+                  "P1",
+                  0,
+                  2
+                ],
+                [
+                  "issue",
+                  "F1",
+                  -1,
+                  -1
+                ],
+                [
+                  "issue",
+                  "P1",
+                  -2,
+                  -2
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p16-row-4",
+      "source": "стр. 16, «Контрольные прогоны», строка 4",
+      "steps": [
+        {
+          "action": "confirm",
+          "alias": "X",
+          "request_key": "kX",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 3
+            },
+            {
+              "sku": "P1",
+              "qty": 2
+            }
+          ],
+          "quote": "Из чистого склада подтвердите X (3 × N1, 2 × P1).",
+          "expect_doc": {
+            "ok": true
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 3,
+              "P1": 2,
+              "F1": 0
+            },
+            "available": {
+              "N1": 2,
+              "P1": 1,
+              "F1": 2
+            }
+          }
+        },
+        {
+          "action": "issue",
+          "order": "X",
+          "operation_id": "E1",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 1
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "Операцией E1 выдайте 1 × N1 и 1 × P1 → После E1 на складе N1=4, P1=2, в резерве X остаются N1=2 и P1=1.",
+          "expect_doc": {
+            "ok": true,
+            "stock": {
+              "N1": 4,
+              "P1": 2
+            },
+            "order_remaining": {
+              "X": {
+                "N1": 2,
+                "P1": 1
+              }
+            }
+          },
+          "expect_derived": {
+            "stock": {
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 2,
+              "P1": 1,
+              "F1": 0
+            },
+            "available": {
+              "N1": 2,
+              "P1": 1,
+              "F1": 2
+            }
+          },
+          "expect_policy": {
+            "order_status": {
+              "X": "partially_issued"
+            }
+          }
+        },
+        {
+          "action": "issue",
+          "order": "X",
+          "operation_id": "E1",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 1
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "повторите E1 → Повтор E1 даёт те же значения.",
+          "expect_doc": {
+            "stock": {
+              "N1": 4,
+              "P1": 2
+            },
+            "order_remaining": {
+              "X": {
+                "N1": 2,
+                "P1": 1
+              }
+            }
+          },
+          "expect_derived": {
+            "reserved": {
+              "N1": 2,
+              "P1": 1,
+              "F1": 0
+            },
+            "available": {
+              "N1": 2,
+              "P1": 1,
+              "F1": 2
+            }
+          },
+          "expect_policy": {
+            "ok": true,
+            "replayed": true
+          }
+        },
+        {
+          "action": "cancel",
+          "order": "X",
+          "operation_id": "cX",
+          "quote": "отмените остаток заказа → После отмены резерв нулевой, доступны 4 × N1, 2 × P1 и 2 × F1. История объясняет каждое изменение.",
+          "expect_doc": {
+            "ok": true,
+            "reserved": {
+              "N1": 0,
+              "P1": 0,
+              "F1": 0
+            },
+            "available": {
+              "N1": 4,
+              "P1": 2,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 4,
+              "P1": 2,
+              "F1": 2
+            }
+          },
+          "expect_policy": {
+            "order_status": {
+              "X": "cancelled"
+            },
+            "order_journal": {
+              "X": [
+                [
+                  "reserve",
+                  "N1",
+                  0,
+                  3
+                ],
+                [
+                  "reserve",
+                  "P1",
+                  0,
+                  2
+                ],
+                [
+                  "issue",
+                  "N1",
+                  -1,
+                  -1
+                ],
+                [
+                  "issue",
+                  "P1",
+                  -1,
+                  -1
+                ],
+                [
+                  "cancel",
+                  "N1",
+                  0,
+                  -2
+                ],
+                [
+                  "cancel",
+                  "P1",
+                  0,
+                  -1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p17-race-X-first",
+      "source": "стр. 17, «Контрольная гонка» и «Ожидаемые остатки», порядок X → Y",
+      "steps": [
+        {
+          "action": "confirm",
+          "alias": "X",
+          "request_key": "kX",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 4
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "Из первого сеанса отправьте заказ X на 4 × N1 и 1 × P1",
+          "expect_doc": {
+            "ok": true
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 4,
+              "P1": 1,
+              "F1": 0
+            },
+            "available": {
+              "N1": 1,
+              "P1": 2,
+              "F1": 2
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "Y",
+          "request_key": "kY",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 3
+            },
+            {
+              "sku": "F1",
+              "qty": 1
+            }
+          ],
+          "quote": "Успешен ровно один заказ. Если первым подтверждён X, доступны N1=1, P1=2, F1=2. … физические остатки прежние. Отклонённый заказ не оставляет резерва ни по одной строке.",
+          "expect_doc": {
+            "ok": false,
+            "available": {
+              "N1": 1,
+              "P1": 2,
+              "F1": 2
+            },
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "error": "insufficient",
+            "shortages": [
+              {
+                "sku": "N1",
+                "deficit": 2
+              }
+            ],
+            "reserved": {
+              "N1": 4,
+              "P1": 1,
+              "F1": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p17-race-Y-first",
+      "source": "стр. 17, «Контрольная гонка» и «Ожидаемые остатки», порядок Y → X",
+      "steps": [
+        {
+          "action": "confirm",
+          "alias": "Y",
+          "request_key": "kY",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 3
+            },
+            {
+              "sku": "F1",
+              "qty": 1
+            }
+          ],
+          "quote": "из второго — заказ Y на 3 × N1 и 1 × F1",
+          "expect_doc": {
+            "ok": true
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 3,
+              "P1": 0,
+              "F1": 1
+            },
+            "available": {
+              "N1": 2,
+              "P1": 3,
+              "F1": 1
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "X",
+          "request_key": "kX",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 4
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "Успешен ровно один заказ. Если первым подтверждён Y, доступны N1=2, P1=3, F1=1. … физические остатки прежние. Отклонённый заказ не оставляет резерва ни по одной строке.",
+          "expect_doc": {
+            "ok": false,
+            "available": {
+              "N1": 2,
+              "P1": 3,
+              "F1": 1
+            },
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "error": "insufficient",
+            "shortages": [
+              {
+                "sku": "N1",
+                "deficit": 2
+              }
+            ],
+            "reserved": {
+              "N1": 3,
+              "P1": 0,
+              "F1": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p17-lost-confirmation",
+      "source": "стр. 17, «Потерянное подтверждение»; заказ и числа взяты из «Контрольной гонки» / «Ожидаемых остатков» (X первым), по решению команды",
+      "steps": [
+        {
+          "action": "confirm",
+          "alias": "X",
+          "request_key": "K1",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 4
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "После успешной записи …",
+          "expect_doc": {
+            "ok": true,
+            "available": {
+              "N1": 1,
+              "P1": 2,
+              "F1": 2
+            },
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "reserved": {
+              "N1": 4,
+              "P1": 1,
+              "F1": 0
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "X_retry",
+          "request_key": "K1",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 4
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "quote": "…имитируйте потерю ответа и повторите запрос с тем же ключом. Клиент получает прежний ID заказа, склад не меняется.",
+          "expect_doc": {
+            "ok": true,
+            "same_order_as": "X",
+            "available": {
+              "N1": 1,
+              "P1": 2,
+              "F1": 2
+            },
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            }
+          },
+          "expect_derived": {
+            "reserved": {
+              "N1": 4,
+              "P1": 1,
+              "F1": 0
+            }
+          },
+          "expect_policy": {
+            "replayed": true,
+            "order_journal": {
+              "X": [
+                [
+                  "reserve",
+                  "N1",
+                  0,
+                  4
+                ],
+                [
+                  "reserve",
+                  "P1",
+                  0,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "action": "confirm",
+          "alias": "X_conflict",
+          "request_key": "K1",
+          "lines": [
+            {
+              "sku": "N1",
+              "qty": 3
+            },
+            {
+              "sku": "P1",
+              "qty": 1
+            }
+          ],
+          "note": "Состав 3 × N1 + 1 × P1 — входные данные теста (решение команды), не ожидаемое значение.",
+          "quote": "Если с тем же ключом пришёл другой состав заказа, покажите конфликт. Сверьте итоговый резерв каждого SKU с суммой активных резервов по заказам.",
+          "expect_doc": {
+            "ok": false,
+            "error": "conflict"
+          },
+          "expect_derived": {
+            "stock": {
+              "N1": 5,
+              "P1": 3,
+              "F1": 2
+            },
+            "reserved": {
+              "N1": 4,
+              "P1": 1,
+              "F1": 0
+            },
+            "available": {
+              "N1": 1,
+              "P1": 2,
+              "F1": 2
+            }
+          },
+          "expect_policy": {
+            "order_journal": {
+              "X": [
+                [
+                  "reserve",
+                  "N1",
+                  0,
+                  4
+                ],
+                [
+                  "reserve",
+                  "P1",
+                  0,
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
