@@ -15,7 +15,11 @@ export const qk = {
   check: ["check"] as const,
   journal: (sku = "", order = "") => ["journal", sku, order] as const,
   experiment: ["experiment"] as const,
+  seed: ["seed"] as const,
 }
+
+/** Исходные данные склада. 404 — сервер ещё без редактора: тогда кнопку не показываем. */
+export const useSeed = () => useQuery({ queryKey: qk.seed, queryFn: api.getSeed, retry: false, staleTime: 10_000 })
 
 export const useProducts = () => useQuery({ queryKey: qk.products, queryFn: api.getProducts, refetchInterval: POLL_MS })
 export const useOrders = () => useQuery({ queryKey: qk.orders, queryFn: api.getOrders, refetchInterval: POLL_MS })

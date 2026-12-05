@@ -18,6 +18,7 @@ import type {
   OverIssueLine,
   Product,
 } from "./types"
+import type { SeedRow } from "./seed"
 
 const BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "/api").replace(/\/$/, "")
 
@@ -66,7 +67,7 @@ function httpMessage(status: number): string {
   return `Ошибка ${status}`
 }
 
-async function send<T>(method: "GET" | "POST", path: string, body?: unknown, timeoutMs = 15000): Promise<Sent<T>> {
+async function send<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown, timeoutMs = 15000): Promise<Sent<T>> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
@@ -147,6 +148,22 @@ export function getJournal(filter: { sku?: string; order?: number | string; afte
   if (filter.after != null) q.set("after", String(filter.after))
   const s = q.toString()
   return get<JournalEntry[]>(`/journal/${s ? `?${s}` : ""}`)
+}
+
+// ── Исходные данные склада: с них начинается склад и «Чистый склад» ──────────────────────────────────────
+export type SeedState = { rows: SeedRow[]; custom: boolean; original: SeedRow[]; products?: Product[] }
+type SeedPayload = { sku: string; name: string; price: number | string; on_hand: number | string }[]
+
+export const getSeed = () => get<SeedState>("/seed/")
+
+/** Заменить исходные данные и начать склад заново (заказы и журнал очищаются). 400 — ошибки по полям. */
+export async function putSeed(rows: SeedPayload) {
+  return (await send<SeedState>("PUT", "/seed/", { rows })).data
+}
+
+/** Вернуть исходный пример N1, P1, F1 и начать склад заново. */
+export async function restoreSeed() {
+  return (await send<SeedState>("DELETE", "/seed/")).data
 }
 
 export async function resetStock() {

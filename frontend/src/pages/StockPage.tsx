@@ -3,6 +3,7 @@ import { CircleAlert, History, RotateCcw, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import { Figure, PageHeader, Section } from "@/components/app/bits"
+import { SeedChangedNote, SeedEditorButton } from "@/components/app/SeedEditor"
 import { UnitBar, UnitLegend } from "@/components/app/UnitBar"
 import ConfirmDialog from "@/components/shared/ConfirmDialog"
 import HeaderStat from "@/components/shared/HeaderStat"
@@ -31,7 +32,7 @@ function ResetButton() {
     <ConfirmDialog
       icon={RotateCcw}
       title="Вернуть склад к исходному?"
-      description="Остатки станут как в учебном наборе, резервы — нулевые. Все заказы и журнал удаляются для обоих менеджеров. Так начинается каждый контрольный прогон."
+      description="Остатки станут как в исходных данных склада, резервы — нулевые. Все заказы и журнал удаляются для обоих менеджеров. Так начинается каждый контрольный прогон."
       confirmLabel="Очистить склад"
       cancelLabel="Оставить как есть"
       onConfirm={() => reset.mutate()}
@@ -110,11 +111,13 @@ export function StockPage() {
                 <HeaderStat label="В резерве" value={`${int(list.reduce((n, p) => n + p.reserved, 0))} шт.`} dotClass="bg-unit-reserved" />
               </>
             )}
+            <SeedEditorButton />
             <ResetButton />
           </>
         }
       />
 
+      <SeedChangedNote />
       <CheckLine />
 
       <Section bodyClassName="p-0">

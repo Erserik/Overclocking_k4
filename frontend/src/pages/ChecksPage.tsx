@@ -6,6 +6,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { PageHeader } from "@/components/app/bits"
+import { SeedChangedNote } from "@/components/app/SeedEditor"
 import ConfirmDialog from "@/components/shared/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { time } from "@/lib/format"
@@ -172,6 +173,8 @@ export function ChecksPage() {
           </Button>
         }
       />
+
+      <SeedChangedNote forChecks />
 
       {done.length > 0 && (
         <div
