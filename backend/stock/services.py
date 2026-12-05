@@ -18,6 +18,7 @@ import hashlib
 import json
 
 from django.conf import settings
+from django.core.management.color import no_style
 from django.db import connection, transaction
 
 from .models import Movement, Operation, Order, OrderLine, Product
@@ -92,6 +93,36 @@ def _move(product, op, order=None, op_key='', session='', d_on=0, d_res=0, note=
                             reserved_after=product.reserved, note=note)
 
 
+# ── Блокировки ───────────────────────────────────────────────────────────────────────────────────────────────
+# SQLite (по умолчанию): запись одна на всю базу (`transaction_mode=IMMEDIATE`), всё ниже там ничего не меняет.
+# PostgreSQL: блокируются только строки товаров заказа, всегда в порядке SKU — заказы на разные товары идут
+# параллельно, на один SKU ждут друг друга, взаимной блокировки нет. Выдача и отмена сначала блокируют свой заказ,
+# потом его товары. Запросы с одним ключом повтора идут по очереди (рекомендательная блокировка на ключ), номер
+# заказа — из последовательности id: два параллельных заказа не получат один номер.
+
+def _pg():
+    return connection.vendor == 'postgresql'
+
+
+def _lock_key(scope, key):
+    if key and _pg():
+        with connection.cursor() as cur:
+            cur.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', [f'{scope}:{key}'])
+
+
+def _locked_products(skus):
+    return {p.sku: p for p in Product.objects.select_for_update().filter(sku__in=list(skus)).order_by('sku')}
+
+
+def _new_order_fields():
+    if _pg():
+        with connection.cursor() as cur:
+            cur.execute("SELECT nextval(pg_get_serial_sequence(%s, 'id'))", [Order._meta.db_table])
+            nid = cur.fetchone()[0]
+        return {'id': nid, 'number': f'З-{nid:04d}'}
+    return {'number': next_number()}
+
+
 def next_number():
     """Номер по порядку. Не от наибольшего id: SQLite не обнуляет id после «Чистого склада», и после сброса
     шло З-0001, а следом З-0006 (нашёл фронт при прогоне). Заказы по одному не удаляются — счёт сходится."""
@@ -111,6 +142,7 @@ def confirm(raw_lines, key=None, session='', probe=None):
     with transaction.atomic():
         if probe:
             probe.ev('lock')
+        _lock_key('confirm', key)
         if key:
             existing = Order.objects.filter(key=key).first()
             if existing:
@@ -120,7 +152,7 @@ def confirm(raw_lines, key=None, session='', probe=None):
                     return 200, order_payload(existing, replayed=True)
                 return 409, {'error': 'key_conflict', 'order_id': existing.id,
                              'message': f'Ключ уже использован заказом {existing.number} с другим составом'}
-        products = {p.sku: p for p in Product.objects.select_for_update().filter(sku__in=merged)}
+        products = _locked_products(merged)
         deficits = []
         for sku, qty in merged.items():
             p = products[sku]
@@ -139,7 +171,7 @@ def confirm(raw_lines, key=None, session='', probe=None):
             if probe:
                 probe.ev('reject', detail=', '.join(f'{d["sku"]} не хватает {d["short"]}' for d in deficits))
             return 409, {'error': 'deficit', 'deficits': deficits}
-        order = Order.objects.create(number=next_number(), key=key, request_hash=h, session=session or '',
+        order = Order.objects.create(**_new_order_fields(), key=key, request_hash=h, session=session or '',
                                      total=sum(products[s].price * q for s, q in merged.items()))
         for sku, qty in merged.items():
             p = products[sku]
@@ -168,7 +200,7 @@ def issue(order_id, op_key=None, raw_lines=None, session='', probe=None):
     with transaction.atomic():
         if probe:
             probe.ev('lock')
-        order = Order.objects.filter(pk=order_id).first()
+        order = Order.objects.select_for_update().filter(pk=order_id).first()
         if order is None:
             return 404, {'error': 'not_found', 'message': 'Заказ не найден'}
         if op_key:
@@ -183,6 +215,7 @@ def issue(order_id, op_key=None, raw_lines=None, session='', probe=None):
         if order.status == Order.CANCELLED:
             return 409, {'error': 'cancelled', 'message': 'Заказ отменён — выдавать нечего'}
         lines = {l.product_id: l for l in order.lines.select_related('product')}
+        locked = _locked_products(lines)
         requested = (merged if merged is not None
                      else {sku: l.remaining for sku, l in lines.items() if l.remaining > 0})
         if not requested:
@@ -194,7 +227,7 @@ def issue(order_id, op_key=None, raw_lines=None, session='', probe=None):
                          'message': 'Больше остатка по заказу — операция отклонена целиком'}
         for sku, qty in requested.items():
             line = lines[sku]
-            p = line.product
+            p = locked[sku]
             if probe:
                 probe.ev('read', sku=sku, value=line.remaining)
             p.on_hand -= qty
@@ -219,7 +252,7 @@ def cancel(order_id, op_key=None, session='', probe=None):
     with transaction.atomic():
         if probe:
             probe.ev('lock')
-        order = Order.objects.filter(pk=order_id).first()
+        order = Order.objects.select_for_update().filter(pk=order_id).first()
         if order is None:
             return 404, {'error': 'not_found', 'message': 'Заказ не найден'}
         if order.status == Order.CANCELLED:
@@ -228,11 +261,13 @@ def cancel(order_id, op_key=None, session='', probe=None):
             return 200, order_payload(order, replayed=True)
         if order.status == Order.ISSUED:
             return 409, {'error': 'already_issued', 'message': 'Заказ выдан полностью — освобождать нечего'}
-        for line in order.lines.select_related('product'):
+        cancel_lines = list(order.lines.select_related('product'))
+        locked = _locked_products(l.product_id for l in cancel_lines)
+        for line in cancel_lines:
             rest = line.remaining
             if rest <= 0:
                 continue
-            p = line.product
+            p = locked[line.product_id]
             p.reserved -= rest
             p.save(update_fields=['reserved'])
             _move(p, Movement.CANCEL, order, op_key, session, d_res=-rest)
@@ -262,11 +297,16 @@ def reset():
         OrderLine.objects.all().delete()
         Order.objects.all().delete()
         Product.objects.exclude(sku__in=[r['sku'] for r in rows]).delete()
+        # id заказов и журнала тоже с единицы — на защите «заказ 1» после сброса, а не «заказ 37».
+        tables = [m._meta.db_table for m in (Movement, Operation, OrderLine, Order)]
         if connection.vendor == 'sqlite':
-            # id заказов и журнала тоже с единицы — на защите «заказ 1» после сброса, а не «заказ 37».
-            tables = [m._meta.db_table for m in (Movement, Operation, OrderLine, Order)]
             with connection.cursor() as cur:
                 cur.execute(f"DELETE FROM sqlite_sequence WHERE name IN ({','.join(['%s'] * len(tables))})", tables)
+        elif _pg():
+            with connection.cursor() as cur:
+                for sql in connection.ops.sequence_reset_by_name_sql(
+                        no_style(), [{'table': name, 'column': 'id'} for name in tables]):
+                    cur.execute(sql)
         for i, r in enumerate(rows):
             p, _ = Product.objects.update_or_create(
                 sku=r['sku'], defaults={'name': r['name'], 'price': r['price'], 'on_hand': r['on_hand'],

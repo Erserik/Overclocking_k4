@@ -48,6 +48,21 @@ DATABASES = {
     }
 }
 
+# PostgreSQL (RESERVE_DB_ENGINE=postgresql): блокируются только строки товаров заказа — заказы на разные товары
+# идут параллельно, ждут друг друга только заказы на один SKU (`stock/services.py`, «Блокировки»). Без переменной —
+# SQLite, как выше: сайт, тесты и инструкция для жюри работают без сервера базы.
+if os.environ.get('RESERVE_DB_ENGINE') == 'postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('RESERVE_PG_NAME', 'rezerv'),
+            'USER': os.environ.get('RESERVE_PG_USER', ''),
+            'PASSWORD': os.environ.get('RESERVE_PG_PASSWORD', ''),
+            'HOST': os.environ.get('RESERVE_PG_HOST', ''),
+            'PORT': os.environ.get('RESERVE_PG_PORT', ''),
+        }
+    }
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LANGUAGE_CODE = 'ru'
 TIME_ZONE = 'Asia/Almaty'

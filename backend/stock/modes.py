@@ -63,7 +63,7 @@ def naive_confirm(mode, raw_lines, key, session, probe):
         return 409, {'error': 'deficit', 'deficits': deficits}
     with transaction.atomic():
         # Ключ запроса наивные режимы НЕ проверяют — сохраняем его только для подсчёта повторов в эксперименте.
-        order = Order.objects.create(number=services.next_number(), key=None, request_hash=f'naive:{key or ""}',
+        order = Order.objects.create(**services._new_order_fields(), key=None, request_hash=f'naive:{key or ""}',
                                      session=session or '',
                                      total=sum(products[s].price * q for s, q in merged.items()))
         for sku, qty in merged.items():

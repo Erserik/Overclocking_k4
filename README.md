@@ -22,6 +22,10 @@ cd backend
   Сменить пароль — та же команда `setlogin <логин>`.
 
 - Тесты (контрольные прогоны жюри, гонка двух сеансов, эксперимент): `cd backend && ../.venv/bin/python -m pytest`
+- Независимая проверка (эталон по тексту задания, прогоны стр. 16–17 через бэкенд, гонка): `cd verification && ../.venv/bin/python -m pytest`
+- PostgreSQL вместо SQLite (блокировка по товару, а не на всю базу): `RESERVE_DB_ENGINE=postgresql RESERVE_PG_NAME=<база>`
+  (+ `RESERVE_PG_USER`, `RESERVE_PG_PASSWORD`, `RESERVE_PG_HOST`, `RESERVE_PG_PORT`); с этими переменными `pytest` гоняет
+  весь набор на PostgreSQL, включая 6 тестов `tests/test_postgres.py`.
 - Эксперимент A/B/C (12 прогонов на режим, отдельная база): `../.venv/bin/python manage.py experiment` →
   `backend/experiment/results.md`, `results.csv`, `results.json`.
 - Стартовый склад — `backend/data/seed.json`: правьте количества и цены, затем `POST /api/reset/`.
