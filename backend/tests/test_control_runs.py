@@ -1,5 +1,6 @@
 """Контрольные прогоны жюри из кейса — один в один (docs/CASE.md, «Частичная выдача заказа»)."""
 import pytest
+from rest_framework.test import APIClient
 
 from stock import services
 from stock.models import Movement
@@ -73,7 +74,7 @@ def test_same_sku_merged_before_check():
     assert code == 201 and [(l['sku'], l['ordered']) for l in order['lines']] == [('N1', 3)]
 
 
-@pytest.mark.parametrize('qty', [0, -1, 1.5, 'abc', None, True])
+@pytest.mark.parametrize('qty', [0, -1, 1.5, 'abc', '²', None, True])
 def test_quantity_must_be_positive_integer(qty):
     code, body = services.confirm([{'sku': 'N1', 'qty': qty}], 'kq')
     assert code == 400 and body['fields'] == {'lines.0.qty': 'Целое число больше 0'}
@@ -117,6 +118,16 @@ def test_journal_after_returns_new_events_in_order():
     assert [(e['op'], e['sku'], e['session']) for e in new] == [('reserve', 'N1', 'Менеджер 2'),
                                                                ('reserve', 'P1', 'Менеджер 2')]
     assert services.journal(after=new[-1]['id']) == []
+
+
+def test_journal_after_must_be_a_number(django_user_model):
+    """«²» для isdigit() — цифра, а int() на нём падает: лента отвечала 500 вместо понятной ошибки."""
+    c = APIClient(raise_request_exception=False)
+    c.force_login(django_user_model.objects.create_user('t', password='test-pass-123'))
+    for bad in ('abc', '²'):
+        r = c.get('/api/journal/', {'after': bad})
+        assert r.status_code == 400, (bad, r.status_code)
+        assert r.json()['fields'] == {'after': 'Номер события — целое число'}
 
 
 def test_numbers_restart_after_reset():

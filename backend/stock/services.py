@@ -26,12 +26,13 @@ from .models import Movement, Operation, Order, OrderLine, Product
 # ── Ввод ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def _as_qty(value):
-    """Количество — положительное целое. Строку «3» принимаем, «1.5», «0», «-2», True — нет."""
+    """Количество — положительное целое. Строку «3» принимаем, «1.5», «0», «-2», «²», True — нет.
+    `isdecimal()`, а не `isdigit()`: «²» для isdigit() — цифра, а int() на нём падает (было 500)."""
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
         return value if value > 0 else None
-    if isinstance(value, str) and value.strip().isdigit():
+    if isinstance(value, str) and value.strip().isdecimal():
         n = int(value.strip())
         return n if n > 0 else None
     return None

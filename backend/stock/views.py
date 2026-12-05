@@ -61,7 +61,7 @@ def order_issue(request, pk):
 @api_view(['GET'])
 def journal(request):
     after = request.query_params.get('after')
-    if after not in (None, '') and not str(after).isdigit():
+    if after not in (None, '') and not str(after).isdecimal():     # «²»: isdigit() пропускает, int() падает
         return Response({'error': 'validation', 'fields': {'after': 'Номер события — целое число'}}, status=400)
     return Response(services.journal(request.query_params.get('sku'), request.query_params.get('order'),
                                      after=after))
