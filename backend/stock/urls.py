@@ -8,6 +8,7 @@ urlpatterns = [
     path('auth/logout/', auth.LogoutView.as_view()),
     path('products/', views.products),
     path('reset/', views.reset),
+    path('seed/', views.seed),
     path('check/', views.check),
     path('orders/', views.orders),
     path('orders/<int:pk>/', views.order_detail),

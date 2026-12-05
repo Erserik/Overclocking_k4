@@ -26,6 +26,19 @@ class Product(models.Model):
         return self.sku
 
 
+class SeedRow(models.Model):
+    """Исходные данные склада, изменённые жюри: свои товары, количество, цена. Пусто — таблица кейса из seed.json.
+    «Чистый склад» начинает с них (`services.seed_rows`)."""
+    sku = models.CharField('SKU', primary_key=True, max_length=20)
+    name = models.CharField('Наименование', max_length=120)
+    price = models.PositiveIntegerField('Цена, тг')
+    on_hand = models.PositiveIntegerField('На складе')
+    position = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        ordering = ['position', 'sku']
+
+
 class Order(models.Model):
     RESERVED, PARTIAL, ISSUED, CANCELLED = 'reserved', 'partially_issued', 'issued', 'cancelled'
     STATUS_CHOICES = [(RESERVED, 'В резерве'), (PARTIAL, 'Частично выдан'), (ISSUED, 'Выдан'),

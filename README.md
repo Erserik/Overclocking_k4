@@ -28,5 +28,6 @@ cd backend
   весь набор на PostgreSQL, включая 6 тестов `tests/test_postgres.py`.
 - Эксперимент A/B/C (12 прогонов на режим, отдельная база): `../.venv/bin/python manage.py experiment` →
   `backend/experiment/results.md`, `results.csv`, `results.json`.
-- Стартовый склад — `backend/data/seed.json`: правьте количества и цены, затем `POST /api/reset/`.
+- Стартовый склад — таблица кейса в `backend/data/seed.json`. Жюри меняет количества и цены и добавляет свои товары
+  на «Складе» («Исходные данные») или `PUT /api/seed/`; «Вернуть исходные» — `DELETE /api/seed/`.
 

@@ -20,6 +20,16 @@ def products(request):
     return Response(services.products_payload())
 
 
+@api_view(['GET', 'PUT', 'DELETE'])
+def seed(request):
+    """Исходные данные склада: жюри меняет количество и цену, добавляет свои товары; N1, P1, F1 остаются."""
+    if request.method == 'GET':
+        return Response(services.seed_payload())
+    if request.method == 'DELETE':
+        return _reply(services.restore_seed())
+    return _reply(services.set_seed((request.data or {}).get('rows')))
+
+
 @api_view(['POST'])
 def reset(request):
     return Response({'ok': True, 'products': services.reset()})

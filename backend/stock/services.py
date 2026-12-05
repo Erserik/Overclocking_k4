@@ -16,12 +16,13 @@
 """
 import hashlib
 import json
+import re
 
 from django.conf import settings
 from django.core.management.color import no_style
 from django.db import connection, transaction
 
-from .models import Movement, Operation, Order, OrderLine, Product
+from .models import Movement, Operation, Order, OrderLine, Product, SeedRow
 
 
 # ── Ввод ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -284,8 +285,92 @@ def cancel(order_id, op_key=None, session='', probe=None):
 
 # ── Склад целиком ────────────────────────────────────────────────────────────────────────────────────────────
 
-def seed_rows():
+def original_seed_rows():
+    """Таблица кейса из seed.json — «исходный пример», его не теряем."""
     return json.loads(settings.SEED_FILE.read_text(encoding='utf-8'))['products']
+
+
+def seed_rows():
+    """Исходные данные склада: изменённые жюри (`SeedRow`), иначе таблица кейса."""
+    rows = [{'sku': r.sku, 'name': r.name, 'on_hand': r.on_hand, 'price': r.price}
+            for r in SeedRow.objects.order_by('position', 'sku')]
+    return rows or original_seed_rows()
+
+
+# ── Исходные данные меняет жюри ──────────────────────────────────────────────────────────────────────────────
+# Задание: «жюри сможет изменить входные значения и повторить сценарий. Можно дополнить набор своими учебными
+# записями, сохранив исходный пример». Применение = «Чистый склад» с новыми данными: заказы и журнал очищаются.
+
+SKU_RE = re.compile(r'^[A-Z0-9-]{1,20}$')
+MAX_SEED_ROWS = 50
+
+
+def _as_count(value, limit):
+    """Целое от 0 до limit: число или строка из цифр (`isdecimal`, как у количества — «²» не пройдёт)."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str) and value.strip().isdecimal():
+        value = int(value.strip())
+    return value if isinstance(value, int) and 0 <= value <= limit else None
+
+
+def parse_seed(raw):
+    """Строки исходных данных → (строки, {поле: ошибка})."""
+    if not isinstance(raw, list) or not raw:
+        return [], {'rows': 'Добавьте хотя бы один товар'}
+    if len(raw) > MAX_SEED_ROWS:
+        return [], {'rows': f'Не больше {MAX_SEED_ROWS} товаров'}
+    errors, rows, seen = {}, [], set()
+    for i, r in enumerate(raw):
+        if not isinstance(r, dict):
+            errors[f'rows.{i}'] = 'Строка: SKU, название, цена, на складе'
+            continue
+        sku = str(r.get('sku') or '').strip().upper()
+        name = str(r.get('name') or '').strip()
+        price, on_hand = _as_count(r.get('price'), 1_000_000_000), _as_count(r.get('on_hand'), 1_000_000)
+        if not SKU_RE.match(sku):
+            errors[f'rows.{i}.sku'] = 'SKU: латиница, цифры и «-», до 20 символов'
+        elif sku in seen:
+            errors[f'rows.{i}.sku'] = f'SKU {sku} уже есть выше'
+        seen.add(sku)
+        if not name or len(name) > 120:
+            errors[f'rows.{i}.name'] = 'Название: от 1 до 120 символов'
+        if price is None:
+            errors[f'rows.{i}.price'] = 'Цена — целое число от 0'
+        if on_hand is None:
+            errors[f'rows.{i}.on_hand'] = 'На складе — целое число от 0'
+        rows.append({'sku': sku, 'name': name, 'price': price, 'on_hand': on_hand})
+    missing = [r['sku'] for r in original_seed_rows() if r['sku'] not in seen]
+    if missing:
+        errors['rows'] = f'Исходные {", ".join(missing)} удалять нельзя — можно менять количество и цену'
+    return rows, errors
+
+
+def seed_payload(products=None):
+    out = {'rows': seed_rows(), 'custom': SeedRow.objects.exists(), 'original': original_seed_rows()}
+    if products is not None:
+        out['products'] = products
+    return out
+
+
+def set_seed(raw_rows):
+    """Применить исходные данные жюри и начать с чистого склада: (код, ответ). Ошибка ввода ничего не меняет."""
+    rows, errors = parse_seed(raw_rows)
+    if errors:
+        return 400, {'error': 'validation', 'fields': errors}
+    with transaction.atomic():
+        SeedRow.objects.all().delete()
+        SeedRow.objects.bulk_create([SeedRow(position=i, **r) for i, r in enumerate(rows)])
+        products = reset()
+    return 200, seed_payload(products)
+
+
+def restore_seed():
+    """Вернуть таблицу кейса (N1, P1, F1) и начать с чистого склада."""
+    with transaction.atomic():
+        SeedRow.objects.all().delete()
+        products = reset()
+    return 200, seed_payload(products)
 
 
 def reset():
